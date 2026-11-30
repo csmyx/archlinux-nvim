@@ -15,7 +15,7 @@ return {
         },
         TODO = { icon = " ", color = "info" },
         HACK = { icon = " ", color = "error" },
-        SAFETY = { icon = "💀", color = "error" },
+        SAFETY = { icon = "💀", color = "info" },
         WARN = { icon = " ", color = "warning", alt = { "WARNING", "XXX" } },
         PERF = { icon = "⚡", color = "warning", alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } },
         NOTE = { icon = " ", color = "hint", alt = { "INFO" } },
@@ -27,7 +27,7 @@ return {
         bg = "BOLD",
       },
       highlight = {
-        multiline = false, -- toggle multine todo comments
+        -- multiline = false, -- toggle multine todo comments
       },
     },
   },
