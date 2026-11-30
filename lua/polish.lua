@@ -5,3 +5,14 @@
 
 -- Install the timeout-guarded clipboard provider before the first clipboard use.
 require("clipboard_safe").setup()
+
+-- Quickfix/location list: jump to the entry under the cursor with <CR>
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "qf",
+  callback = function()
+    vim.keymap.set("n", "<CR>", function() vim.cmd("cc " .. vim.fn.line ".") end, {
+      buffer = true,
+      desc = "Jump to quickfix entry",
+    })
+  end,
+})

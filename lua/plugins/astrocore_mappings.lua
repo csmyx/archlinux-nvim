@@ -127,9 +127,10 @@ return {
           ["<A-P>"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global, cyclic)" },
           -- 保留当前窗口，关闭其他所有窗口（:only）
           ["<A-q>"] = { "<C-w>o", desc = "Close all other windows" },
-          -- Alt+m/M 同 vim 内置 ]}/[{ 的花括号块跳转
+          -- Alt+m/M same as vim builtin ]}/[{ brace block jump
+          -- NOTE: never map <C-m>: it is the same keycode as <CR> (Enter)
           ["<A-m>"] = { "]}", desc = "Next unmatched brace" },
-          ["<A-M>"] = { "[{", desc = "Previous unmatched brace" },
+          -- ["<A-M>"] = { "[{", desc = "Previous unmatched brace" },
         },
         v = {
           ["gh"] = { "^", desc = "go to head of line" },
