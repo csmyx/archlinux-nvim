@@ -7,6 +7,8 @@
 require("clipboard_safe").setup {
   -- Clipboard backend: "auto" (win32yank > wayland > xclip), "win32yank", "wayland", or "xclip"
   tool = "auto",
+  -- tool = "xclip",
+  -- tool = "wayland",
 }
 
 -- Quickfix/location list: jump to the entry under the cursor with <CR>

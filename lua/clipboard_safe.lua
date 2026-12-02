@@ -8,7 +8,7 @@
 
 local M = {}
 
-local TIMEOUT_MS = 500
+local TIMEOUT_MS = 200
 
 local function resolve(name)
   local path = vim.fn.exepath(name)
@@ -58,9 +58,7 @@ end
 
 local function paste_cmd(kind, bin, reg)
   if kind == "win32yank" then return { bin, "-o", "--lf" } end
-  if kind == "wayland" then
-    return reg == "+" and { bin, "--no-newline" } or { bin, "--no-newline", "--primary" }
-  end
+  if kind == "wayland" then return reg == "+" and { bin, "--no-newline" } or { bin, "--no-newline", "--primary" } end
   return { bin, "-o", "-selection", reg == "+" and "clipboard" or "primary" }
 end
 
@@ -78,11 +76,7 @@ function M.paste(kind, bin, reg)
   if job <= 0 then return { {}, "v" } end
   if vim.fn.jobwait({ job }, TIMEOUT_MS)[1] == -1 then
     vim.fn.jobstop(job)
-    vim.notify(
-      "Clipboard read timed out; is the display server running?",
-      vim.log.levels.WARN,
-      { title = "clipboard" }
-    )
+    vim.notify("Clipboard read timed out; is the display server running?", vim.log.levels.WARN, { title = "clipboard" })
     return { {}, "v" }
   end
   -- stdout_buffered splits on newlines: a trailing empty element means the
