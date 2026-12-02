@@ -52,9 +52,12 @@ function M.paste(kind, reg)
     )
     return { {}, "v" }
   end
+  -- stdout_buffered splits on newlines: a trailing empty element means the
+  -- clipboard text ended with a newline, i.e. it should paste as linewise.
+  local linewise = #lines > 0 and lines[#lines] == ""
+  if linewise then table.remove(lines) end
   if #lines == 1 and lines[1] == "" then lines = {} end
-  if #lines > 1 and lines[#lines] == "" then table.remove(lines) end
-  return { lines, "v" }
+  return { lines, linewise and "V" or "v" }
 end
 
 function M.setup()
