@@ -19,7 +19,12 @@ return {
     },
     -- Diagnostics configuration (for vim.diagnostics.config({...})) when diagnostics are on
     diagnostics = {
+      -- Only errors keep their virtual text message.
+      -- Warnings, infos and hints show just their sign icon.
       virtual_text = true,
+      -- virtual_text = {
+      --   severity = { vim.diagnostic.severity.ERROR },
+      -- },
       underline = true,
     },
     -- passed to `vim.filetype.add`
