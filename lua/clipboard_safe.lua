@@ -23,19 +23,28 @@ local function win32yank()
   if vim.fn.executable(fallback) == 1 then return fallback end
 end
 
-local function pick_tool()
-  local win = win32yank()
-  if win then return "win32yank", win end
-  local wayland = vim.env.WAYLAND_DISPLAY
-  if wayland ~= nil and wayland ~= "" then
-    local copy = resolve "wl-copy"
-    local paste = resolve "wl-paste"
-    if copy and paste then return "wayland", copy, paste end
+local function pick_tool(preferred)
+  preferred = preferred or "auto"
+  if preferred == "auto" or preferred == "win32yank" then
+    local win = win32yank()
+    if win then return "win32yank", win end
+    if preferred == "win32yank" then return end
   end
-  local display = vim.env.DISPLAY
-  if display ~= nil and display ~= "" then
-    local xclip = resolve "xclip"
-    if xclip then return "xclip", xclip end
+  if preferred == "auto" or preferred == "wayland" then
+    local wayland = vim.env.WAYLAND_DISPLAY
+    if wayland ~= nil and wayland ~= "" then
+      local copy = resolve "wl-copy"
+      local paste = resolve "wl-paste"
+      if copy and paste then return "wayland", copy, paste end
+    end
+    if preferred == "wayland" then return end
+  end
+  if preferred == "auto" or preferred == "xclip" then
+    local display = vim.env.DISPLAY
+    if display ~= nil and display ~= "" then
+      local xclip = resolve "xclip"
+      if xclip then return "xclip", xclip end
+    end
   end
 end
 
@@ -84,8 +93,9 @@ function M.paste(kind, bin, reg)
   return { lines, linewise and "V" or "v" }
 end
 
-function M.setup()
-  local kind, copy_bin, paste_bin = pick_tool()
+function M.setup(opts)
+  opts = opts or {}
+  local kind, copy_bin, paste_bin = pick_tool(opts.tool)
   if not kind then return end
   paste_bin = paste_bin or copy_bin
   vim.g.clipboard = {
@@ -98,6 +108,9 @@ function M.setup()
       ["+"] = function() return M.paste(kind, paste_bin, "+") end,
       ["*"] = function() return M.paste(kind, paste_bin, "*") end,
     },
+    -- Async copy: without this nvim runs the copy tool synchronously and every
+    -- yank blocks for the tool startup time (WSL interop ~200ms).
+    cache_enabled = 1,
   }
 end
 

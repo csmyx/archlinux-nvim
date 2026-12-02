@@ -4,7 +4,10 @@
 -- vim.g.background = "dark"
 
 -- Install the timeout-guarded clipboard provider before the first clipboard use.
-require("clipboard_safe").setup()
+require("clipboard_safe").setup {
+  -- Clipboard backend: "auto" (win32yank > wayland > xclip), "win32yank", "wayland", or "xclip"
+  tool = "auto",
+}
 
 -- Quickfix/location list: jump to the entry under the cursor with <CR>
 vim.api.nvim_create_autocmd("FileType", {
