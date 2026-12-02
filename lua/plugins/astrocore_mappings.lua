@@ -173,17 +173,17 @@ return {
     opts = {
       mappings = {
         n = {
-          -- swap the two mappings below
-          ["<Leader>lr"] = {
-            function() vim.lsp.buf.references() end,
-            desc = "Search references",
-            cond = "textDocument/references",
-          },
-          ["<Leader>lR"] = {
-            function() vim.lsp.buf.rename() end,
-            desc = "Rename current symbol",
-            cond = "textDocument/rename",
-          },
+          -- -- swap the two mappings below
+          -- ["<Leader>lr"] = {
+          --   function() vim.lsp.buf.references() end,
+          --   desc = "Search references",
+          --   cond = "textDocument/references",
+          -- },
+          -- ["<Leader>lR"] = {
+          --   function() vim.lsp.buf.rename() end,
+          --   desc = "Rename current symbol",
+          --   cond = "textDocument/rename",
+          -- },
         },
       },
     },
