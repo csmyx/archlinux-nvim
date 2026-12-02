@@ -3,42 +3,66 @@
 -- (for example a stale WSLg session), which freezes Neovim on paste.
 -- Copy keeps the normal async tools; every read is capped at TIMEOUT_MS so a
 -- dead display server degrades to an empty paste plus a warning instead of a hang.
+-- Tool preference: win32yank.exe (Windows interop, independent of WSLg/X11),
+-- then Wayland (wl-clipboard), then X11 (xclip).
 
 local M = {}
 
 local TIMEOUT_MS = 500
 
+local function resolve(name)
+  local path = vim.fn.exepath(name)
+  if path ~= "" then return path end
+  return nil
+end
+
+local function win32yank()
+  local path = resolve "win32yank.exe"
+  if path then return path end
+  local fallback = vim.fn.expand "~/.local/bin/win32yank.exe"
+  if vim.fn.executable(fallback) == 1 then return fallback end
+end
+
 local function pick_tool()
+  local win = win32yank()
+  if win then return "win32yank", win end
   local wayland = vim.env.WAYLAND_DISPLAY
-  if wayland ~= nil and wayland ~= "" and vim.fn.executable "wl-copy" == 1 and vim.fn.executable "wl-paste" == 1 then
-    return "wayland"
+  if wayland ~= nil and wayland ~= "" then
+    local copy = resolve "wl-copy"
+    local paste = resolve "wl-paste"
+    if copy and paste then return "wayland", copy, paste end
   end
   local display = vim.env.DISPLAY
-  if display ~= nil and display ~= "" and vim.fn.executable "xclip" == 1 then return "xclip" end
+  if display ~= nil and display ~= "" then
+    local xclip = resolve "xclip"
+    if xclip then return "xclip", xclip end
+  end
 end
 
-local function copy_cmd(kind, reg)
+local function copy_cmd(kind, bin, reg)
+  if kind == "win32yank" then return { bin, "-i" } end
   if kind == "wayland" then
-    return reg == "+" and { "wl-copy", "--type", "text/plain" }
-      or { "wl-copy", "--primary", "--type", "text/plain" }
+    return reg == "+" and { bin, "--type", "text/plain" } or { bin, "--primary", "--type", "text/plain" }
   end
-  return { "xclip", "-i", "-selection", reg == "+" and "clipboard" or "primary" }
+  return { bin, "-i", "-selection", reg == "+" and "clipboard" or "primary" }
 end
 
-local function paste_cmd(kind, reg)
+local function paste_cmd(kind, bin, reg)
+  if kind == "win32yank" then return { bin, "-o", "--lf" } end
   if kind == "wayland" then
-    return reg == "+" and { "wl-paste", "--no-newline" } or { "wl-paste", "--no-newline", "--primary" }
+    return reg == "+" and { bin, "--no-newline" } or { bin, "--no-newline", "--primary" }
   end
-  return { "xclip", "-o", "-selection", reg == "+" and "clipboard" or "primary" }
+  return { bin, "-o", "-selection", reg == "+" and "clipboard" or "primary" }
 end
 
 --- Read the system clipboard with a hard time limit.
----@param kind "wayland"|"xclip"
+---@param kind "win32yank"|"wayland"|"xclip"
+---@param bin string clipboard tool executable (wl-paste for wayland)
 ---@param reg "+"|"*"
 ---@return { string[], string } lines and register type
-function M.paste(kind, reg)
+function M.paste(kind, bin, reg)
   local lines = {}
-  local job = vim.fn.jobstart(paste_cmd(kind, reg), {
+  local job = vim.fn.jobstart(paste_cmd(kind, bin, reg), {
     stdout_buffered = true,
     on_stdout = function(_, data) lines = data or {} end,
   })
@@ -61,17 +85,18 @@ function M.paste(kind, reg)
 end
 
 function M.setup()
-  local kind = pick_tool()
+  local kind, copy_bin, paste_bin = pick_tool()
   if not kind then return end
+  paste_bin = paste_bin or copy_bin
   vim.g.clipboard = {
     name = "safe-" .. kind,
     copy = {
-      ["+"] = copy_cmd(kind, "+"),
-      ["*"] = copy_cmd(kind, "*"),
+      ["+"] = copy_cmd(kind, copy_bin, "+"),
+      ["*"] = copy_cmd(kind, copy_bin, "*"),
     },
     paste = {
-      ["+"] = function() return M.paste(kind, "+") end,
-      ["*"] = function() return M.paste(kind, "*") end,
+      ["+"] = function() return M.paste(kind, paste_bin, "+") end,
+      ["*"] = function() return M.paste(kind, paste_bin, "*") end,
     },
   }
 end
