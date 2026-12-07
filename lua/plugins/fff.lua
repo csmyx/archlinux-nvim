@@ -14,15 +14,15 @@ return {
   },
   lazy = false, -- the plugin lazy-initialises itself
   keys = {
-    { "<Leader>Ff", function() require("fff").find_files() end, desc = "FFFind files" },
-    { "<Leader>Fg", function() require("fff").live_grep() end, desc = "LiFFFe grep" },
+    { "<Leader>kf", function() require("fff").find_files() end, desc = "FFFind files" },
+    { "<Leader>kg", function() require("fff").live_grep() end, desc = "LiFFFe grep" },
     {
-      "<Leader>Fz",
+      "<Leader>kz",
       function() require("fff").live_grep { grep = { modes = { "fuzzy", "plain" } } } end,
       desc = "Live fffuzy grep",
     },
     {
-      "<Leader>Fc",
+      "<Leader>kc",
       function() require("fff").live_grep { query = vim.fn.expand "<cword>" } end,
       desc = "Search current word",
     },

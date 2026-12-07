@@ -38,6 +38,9 @@ return {
         n = {
           -- second key is the lefthand side of the map
 
+          ["<Leader>k"] = { desc = "More Keymaps" },
+          ["<Leader>kr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
+
           -- navigate buffer tabs
           ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["[b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
@@ -66,8 +69,6 @@ return {
           },
           ["<Leader>o"] = false,
 
-          -- 全局替换（当前文件，逐个确认）：自动展开为 :%s///gcI，光标停在第一个 / 后
-          ["<Leader>rr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "Replace in file (confirm)" },
           -- Save without triggering auto-format (one-shot, keeps the global/buffer auto-format toggles untouched)
           ["<Leader>W"] = {
             function()
@@ -150,9 +151,9 @@ return {
         },
         x = {
           -- 选区替换：vim 进入命令行时会自动补上 '<,'> 范围，只需输入 s/a/b/g
-          ["<Leader>rr"] = { ":s///gcI<Left><Left><Left><Left><Left>", desc = "Replace in selection (confirm)" },
+          ["<Leader>r"] = { ":s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
           -- grug-far 在选中行范围内查找关键词（选中文本不作为关键词，范围限定为选区行区间）
-          ["<Leader>S"] = { ":GrugFarWithin<CR>", desc = "Search/Replace in selection range" },
+          ["<Leader>s"] = { ":GrugFarWithin<CR>", desc = "Search/Replace in selection range (ripgrep)" },
           -- 视觉模式同样禁用 K（keyword lookup）
           -- ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
         },

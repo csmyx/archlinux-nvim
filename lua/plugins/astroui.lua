@@ -9,8 +9,8 @@ return {
   ---@type AstroUIOpts
   opts = {
     -- change colorscheme
-    -- colorscheme = "astrodark",
-    colorscheme = "catppuccin",
+    colorscheme = "astrodark",
+    -- colorscheme = "catppuccin",
     -- colorscheme = "dracula",
     -- colorscheme = "tokyonight",
     -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
