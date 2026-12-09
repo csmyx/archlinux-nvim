@@ -8,7 +8,7 @@ return {
       { key = "o", action = "<Leader>fo", icon = get_icon("DefaultFile", 0, true), desc = "Recents Files  " },
       { key = "p", action = "<Leader>fp", icon = get_icon("Projects", 0, true), desc = "Projects  " },
       { key = "'", action = "<Leader>f'", icon = get_icon("Bookmarks", 0, true), desc = "Bookmarks  " },
-      { key = "s", action = "<Leader>Sl", icon = get_icon("Refresh", 0, true), desc = "Last Session  " },
+      { key = "s", action = "<Leader>sl", icon = get_icon("Refresh", 0, true), desc = "Last Session  " },
     }
     opts.dashboard.preset.header = [[
           ███████╗███╗   ███╗ █████╗  ██████╗███████╗                        

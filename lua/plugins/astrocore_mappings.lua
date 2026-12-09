@@ -180,6 +180,34 @@ return {
     },
   },
   {
+    "AstroNvim/astrocore",
+    ---@param opts AstroCoreOpts
+    opts = function(_, opts)
+      -- Session and Search/Replace both claim a whole prefix. Swap every
+      -- mapping (including the which-key group headers) between the two.
+      local function swap_prefix(mode, a, b)
+        local maps = opts.mappings[mode]
+        if not maps then return end
+        local queue = {}
+        for lhs, rhs in pairs(maps) do
+          if vim.startswith(lhs, a) then
+            queue[#queue + 1] = { old = lhs, new = b .. lhs:sub(#a + 1), rhs = rhs }
+          elseif vim.startswith(lhs, b) then
+            queue[#queue + 1] = { old = lhs, new = a .. lhs:sub(#b + 1), rhs = rhs }
+          end
+        end
+        for _, item in ipairs(queue) do
+          maps[item.old] = nil
+        end
+        for _, item in ipairs(queue) do
+          maps[item.new] = item.rhs
+        end
+      end
+      swap_prefix("n", "<Leader>S", "<Leader>s")
+      swap_prefix("x", "<Leader>S", "<Leader>s")
+    end,
+  },
+  {
     "AstroNvim/astrolsp",
     ---@type AstroLSPOpts
     opts = {
