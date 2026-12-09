@@ -38,6 +38,8 @@ return {
         n = {
           -- second key is the lefthand side of the map
 
+          ["<Leader>m"] = { desc = "Bookmarks" },
+
           ["<Leader>k"] = { desc = "More Keymaps" },
           ["<Leader>kr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
 
@@ -63,10 +65,12 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          ["<Leader>lw"] = {
+          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lw toggles the symbols outline
+          ["<Leader>lS"] = {
             function() require("snacks").picker.lsp_workspace_symbols { live = true } end,
             desc = "Search workspace symbols",
           },
+          ["<Leader>lw"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
           ["<Leader>o"] = false,
 
           -- Save without triggering auto-format (one-shot, keeps the global/buffer auto-format toggles untouched)
@@ -126,6 +130,11 @@ return {
           ["[R"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global, cyclic)" },
           ["<A-N>"] = { function() global_ref_jump(1) end, desc = "Next reference (global, cyclic)" },
           ["<A-P>"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global, cyclic)" },
+          -- 符号跳转挪到 ]s/]S；内置的“下一个拼写错误”]s 让给 ]y
+          ["]s"] = { function() require("aerial").next(vim.v.count1) end, desc = "Next symbol" },
+          ["]S"] = { function() require("aerial").next_up(vim.v.count1) end, desc = "Previous symbol" },
+          -- NOTE: ]y must stay non-recursive so it reaches the built-in ]s instead of the new mapping
+          ["]y"] = { "]s", desc = "Next misspelled word" },
           -- 保留当前窗口，关闭其他所有窗口（:only）
           ["<A-q>"] = { "<C-w>o", desc = "Close all other windows" },
           -- Alt+m/M same as vim builtin ]}/[{ brace block jump
@@ -142,10 +151,12 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          ["<Leader>lw"] = {
+          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lw toggles the symbols outline
+          ["<Leader>lS"] = {
             function() require("snacks").picker.lsp_workspace_symbols { live = true } end,
             desc = "Search workspace symbols",
           },
+          ["<Leader>lw"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
           ["<Leader>o"] = false,
           ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
         },
@@ -174,6 +185,9 @@ return {
     opts = {
       mappings = {
         n = {
+          -- <Leader>lw is now the symbols outline; remove the default workspace
+          -- diagnostics mapping so its buffer-local version cannot shadow it
+          ["<Leader>lw"] = false,
           -- -- swap the two mappings below
           -- ["<Leader>lr"] = {
           --   function() vim.lsp.buf.references() end,
