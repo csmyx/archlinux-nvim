@@ -56,18 +56,8 @@ return {
         -- configure global vim variables (vim.g)
         -- NOTE: `mapleader` and `maplocalleader` must be set in the AstroNvim opts or before `lazy.setup`
         -- This can be found in the `lua/lazy_setup.lua` file
-        clipboard = {
-          name = "xclip",
-          copy = {
-            ["+"] = "xclip -selection clipboard",
-            ["*"] = "xclip -selection primary",
-          },
-          paste = {
-            ["+"] = "xclip -selection clipboard -o",
-            ["*"] = "xclip -selection primary -o",
-          },
-          cache_enabled = true,
-        },
+        -- The clipboard provider is installed by lua/polish.lua via clipboard_safe;
+        -- do not configure vim.g.clipboard here as well.
       },
     },
   },

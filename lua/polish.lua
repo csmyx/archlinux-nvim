@@ -5,10 +5,10 @@
 
 -- Install the timeout-guarded clipboard provider before the first clipboard use.
 require("clipboard_safe").setup {
-  -- Clipboard backend: "auto" (win32yank > wayland > xclip), "win32yank", "wayland", or "xclip"
-  -- tool = "auto",
-  tool = "xclip",
-  -- tool = "wayland",
+  -- Clipboard backend: "auto" (win32yank > wayland > xclip), "win32yank", "wayland", or "xclip".
+  -- On WSL, win32yank talks to the Windows clipboard directly and avoids the
+  -- WSLg X11/Wayland bridge, which is slow for large clipboard reads and can hang.
+  tool = "auto",
 }
 
 -- Quickfix/location list: jump to the entry under the cursor with <CR>

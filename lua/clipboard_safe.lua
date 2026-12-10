@@ -8,7 +8,10 @@
 
 local M = {}
 
-local TIMEOUT_MS = 200
+-- Win32yank's first call takes ~250ms and multi-MB reads approach that as
+-- well. Keep the guard high enough that a slow bridge is not mistaken for a
+-- dead display server, while still bounding a genuinely hung tool.
+local TIMEOUT_MS = 1000
 
 local function resolve(name)
   local path = vim.fn.exepath(name)
