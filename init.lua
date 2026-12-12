@@ -9,6 +9,13 @@ if vim.g.neovide then
   vim.o.background = "dark"
 end
 
+-- tree-sitter-cli defaults to MSVC (cl.exe) on Windows. Use the Scoop MinGW
+-- toolchain so parsers can be compiled without Visual Studio Build Tools.
+if vim.fn.has "win32" == 1 then
+  vim.env.CC = "gcc"
+  vim.env.CXX = "g++"
+end
+
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 
 if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
