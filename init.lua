@@ -16,6 +16,16 @@ if vim.fn.has "win32" == 1 then
   vim.env.CXX = "g++"
 end
 
+-- Use PowerShell 7 for :!, :terminal, and ToggleTerm instead of cmd.exe.
+if vim.fn.has "win32" == 1 then
+  vim.o.shell = "pwsh"
+  vim.o.shellcmdflag = "-NoLogo -NoProfile -Command"
+  vim.o.shellquote = ""
+  vim.o.shellredir = ">%s 2>&1"
+  vim.o.shellpipe = "2>&1 | tee"
+  vim.o.shellxquote = ""
+end
+
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 
 if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
