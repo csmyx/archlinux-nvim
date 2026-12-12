@@ -33,7 +33,9 @@ return {
         -- neovide_opacity = 0.8,
         -- neovide_normal_opacity = 0.8,
 
-        --NOTE: why this doesn't work
+        -- NOTE: `neovide_theme` only controls the window/title-bar theme; it does not
+        -- stop Neovide >= 0.16 from setting `background` to the OS theme. Setting it
+        -- here (AstroCore `opts.g`) is also too late. Pin both in `init.lua` instead.
         -- neovide_theme = "dark"
       },
     },

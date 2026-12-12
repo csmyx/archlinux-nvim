@@ -1,5 +1,14 @@
 -- This file simply bootstraps the installation of Lazy.nvim and then calls other files for execution
 -- This file doesn't necessarily need to be touched, BE CAUTIOUS editing this file and proceed at your own risk.
+
+-- Neovide >= 0.16 derives `background` from the OS theme at startup, so a light
+-- Windows theme makes AstroTheme flip `astrodark` to its light variant. Pin both
+-- here, before lazy.nvim and the colorscheme load.
+if vim.g.neovide then
+  vim.g.neovide_theme = "dark"
+  vim.o.background = "dark"
+end
+
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 
 if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
