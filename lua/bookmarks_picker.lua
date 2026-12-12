@@ -48,7 +48,11 @@ end
 function M.project_items()
   local root = M.project_root()
   if not root then return M.items() end
-  return filter(M.items(), function(item) return item.file == root or vim.startswith(item.file, root .. "/") end)
+  root = vim.fs.normalize(root)
+  return filter(M.items(), function(item)
+    local file = vim.fs.normalize(item.file)
+    return file == root or vim.startswith(file, root .. "/")
+  end)
 end
 
 function M.file_items()
