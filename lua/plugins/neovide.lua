@@ -12,7 +12,7 @@ return {
         --
         -- these two are non-mono icons:
         -- guifont = "Maple Mono NF" .. ":h16",
-        guifont = "JetBrains Maple Mono" .. ":h17",
+        guifont = "JetBrains Maple Mono" .. ":h18",
         --
         -- this one is mono icons:
         -- guifont = "JetBrainsMono Nerd Font Mono" .. ",Maple Mono NF" .. ":h17",
@@ -23,7 +23,7 @@ return {
       },
       g = { -- configure vim.g variables
         -- configure scaling
-        neovide_scale_factor = 1.0,
+        neovide_scale_factor = 0.8,
         -- configure padding
         neovide_padding_top = 0,
         neovide_padding_bottom = 0,
