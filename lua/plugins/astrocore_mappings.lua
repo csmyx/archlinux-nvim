@@ -40,6 +40,12 @@ return {
 
           ["<Leader>m"] = { desc = "Bookmarks" },
 
+          -- 当前文件内搜索：匹配项进 quickfix（底部打开），焦点留在真实匹配处
+          ["<Leader>f/"] = {
+            function() require("current_file_search").run() end,
+            desc = "Search in current file (quickfix)",
+          },
+
           ["<Leader>k"] = { desc = "More Keymaps" },
           ["<Leader>kr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
 
