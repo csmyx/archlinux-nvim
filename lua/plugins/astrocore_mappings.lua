@@ -45,6 +45,11 @@ return {
             function() require("current_file_search").run() end,
             desc = "Search in current file (quickfix)",
           },
+          -- 跳到库文件后，以该文件目录为根重新打开目录树（临时浏览库代码）
+          ["<Leader>E"] = {
+            "<Cmd>Neotree reveal_force_cwd<CR>",
+            desc = "Reveal current file in explorer (force cwd)",
+          },
 
           ["<Leader>k"] = { desc = "More Keymaps" },
           ["<Leader>kr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
