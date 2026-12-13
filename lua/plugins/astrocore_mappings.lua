@@ -27,6 +27,16 @@ local function global_ref_jump(dir)
   end
 end
 
+-- quickfix 循环跳转（覆盖 nvim 内置 ]q/[q 到末尾报 E553 的行为）
+local function quickfix_jump(dir)
+  local qf = vim.fn.getqflist { idx = 0, size = 0 }
+  if not qf or qf.size == 0 then
+    vim.notify("Quickfix list is empty", vim.log.levels.WARN, { title = "Quickfix" })
+    return
+  end
+  vim.cmd("cc" .. (((qf.idx or 0) + dir * vim.v.count1 - 1) % qf.size + 1))
+end
+
 return {
   {
     "AstroNvim/astrocore",
@@ -105,28 +115,11 @@ return {
             desc = "Previous reference (cyclic)",
           },
           -- quickfix 循环跳转（覆盖 nvim 内置 ]q/[q 到末尾报 E553 的行为）
-          ["]q"] = {
-            function()
-              local qf = vim.fn.getqflist { idx = 0, size = 0 }
-              if not qf or qf.size == 0 then
-                vim.notify("Quickfix list is empty", vim.log.levels.WARN, { title = "Quickfix" })
-                return
-              end
-              vim.cmd("cc" .. (((qf.idx or 0) + vim.v.count1 - 1) % qf.size + 1))
-            end,
-            desc = "Next quickfix (cyclic)",
-          },
-          ["[q"] = {
-            function()
-              local qf = vim.fn.getqflist { idx = 0, size = 0 }
-              if not qf or qf.size == 0 then
-                vim.notify("Quickfix list is empty", vim.log.levels.WARN, { title = "Quickfix" })
-                return
-              end
-              vim.cmd("cc" .. (((qf.idx or 0) - vim.v.count1 - 1) % qf.size + 1))
-            end,
-            desc = "Previous quickfix (cyclic)",
-          },
+          ["]q"] = { function() quickfix_jump(1) end, desc = "Next quickfix (cyclic)" },
+          ["[q"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix (cyclic)" },
+          -- Alt+]/Alt+[ 同 ]q/[q 的循环 quickfix 跳转
+          ["<A-]>"] = { function() quickfix_jump(1) end, desc = "Next quickfix (cyclic)" },
+          ["<A-[>"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix (cyclic)" },
           -- Alt+n/p 同 ]r/[r 的循环引用跳转
           ["<A-n>"] = {
             function() require("snacks").words.jump(vim.v.count1, true) end,
