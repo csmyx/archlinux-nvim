@@ -27,6 +27,8 @@ return {
           ["<Leader>ta"] = { function() require("vscode").action "editor.action.inlineSuggest.snooze" end },
           ["<Leader>lr"] = { function() require("vscode").action "editor.action.rename" end },
           ["<Leader>lR"] = { function() require("vscode").action "editor.action.goToReferences" end },
+          ["<Leader>ls"] = { function() require("vscode").action "workbench.action.gotoSymbol" end, desc = "Search symbols" },
+          ["<Leader>lS"] = { function() require("vscode").action "workbench.action.showAllSymbols" end, desc = "Search workspace symbols" },
           ["]q"] = { function() require("vscode").action "editor.action.marker.next" end },
           ["[q"] = { function() require("vscode").action "editor.action.marker.prev" end },
           ["]g"] = { function() require("vscode").action "editor.action.dirtydiff.next" end },
