@@ -1,5 +1,10 @@
 ---@type LazySpec
 return {
+  -- Keep shell-installed tools (e.g. zvm's zls) ahead of Mason, with Mason as fallback.
+  {
+    "mason-org/mason.nvim",
+    opts = { PATH = "append" },
+  },
   -- use mason-tool-installer for automatically installing Mason packages
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
