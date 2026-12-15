@@ -87,6 +87,10 @@ return {
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
           -- Swapped: <Leader>lS searches workspace symbols, <Leader>lw toggles the symbols outline
+          ["<Leader>ls"] = {
+            function() require("snacks").picker.lsp_symbols() end,
+            desc = "Search symbols",
+          },
           ["<Leader>lS"] = {
             function() require("snacks").picker.lsp_workspace_symbols { live = true } end,
             desc = "Search workspace symbols",
