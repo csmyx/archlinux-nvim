@@ -15,7 +15,6 @@ return {
   { import = "astrocommunity.pack.python" },
 
   ---- tools ----
-  { import = "astrocommunity.file-explorer.yazi-nvim" },
   { import = "astrocommunity.motion.flash-nvim" },
   { import = "astrocommunity.search.grug-far-nvim" },
   { import = "astrocommunity.markdown-and-latex.render-markdown-nvim" },
