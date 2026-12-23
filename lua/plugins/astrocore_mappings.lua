@@ -37,6 +37,49 @@ local function quickfix_jump(dir)
   vim.cmd("cc" .. (((qf.idx or 0) + dir * vim.v.count1 - 1) % qf.size + 1))
 end
 
+-- 查找本机 Chrome 可执行文件：WSL 下 vim.ui.open 会退回 explorer.exe，把 URL 当文件路径打开
+local function chrome_cmd()
+  local candidates
+  if vim.fn.has "win32" == 1 then
+    candidates = {
+      vim.fn.exepath "chrome.exe",
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+      (vim.env.LOCALAPPDATA or "") .. "/Google/Chrome/Application/chrome.exe",
+    }
+  elseif vim.fn.has "wsl" == 1 then
+    candidates = { "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" }
+  else
+    candidates = { "google-chrome", "google-chrome-stable", "chromium", "chromium-browser" }
+  end
+  for _, candidate in ipairs(candidates) do
+    if candidate ~= "" and vim.fn.executable(candidate) == 1 then return { candidate } end
+  end
+end
+
+local function open_gx_target(target)
+  if target == "" then return end
+  if target:match "^https?://" then
+    local cmd = chrome_cmd()
+    if cmd then
+      vim.ui.open(target, { cmd = cmd })
+      return
+    end
+  end
+  vim.ui.open(target)
+end
+
+local function open_gx_normal()
+  for _, target in ipairs(require("vim.ui")._get_urls()) do
+    open_gx_target(target)
+  end
+end
+
+local function open_gx_visual()
+  local lines = vim.fn.getregion(vim.fn.getpos ".", vim.fn.getpos "v", { type = vim.fn.mode() })
+  open_gx_target(table.concat(vim.iter(lines):map(vim.trim):totable()))
+end
+
 return {
   {
     "AstroNvim/astrocore",
@@ -145,6 +188,8 @@ return {
           ["]y"] = { "]s", desc = "Next misspelled word" },
           -- 保留当前窗口，关闭其他所有窗口（:only）
           ["<A-q>"] = { "<C-w>o", desc = "Close all other windows" },
+          -- URL 用 Chrome 打开，其他路径仍交给系统默认处理器
+          ["gx"] = { function() open_gx_normal() end, desc = "Open URL in Chrome or path with system handler" },
           -- Alt+m/M same as vim builtin ]}/[{ brace block jump
           -- NOTE: never map <C-m>: it is the same keycode as <CR> (Enter)
           ["<A-m>"] = { "]}", desc = "Next unmatched brace" },
@@ -175,6 +220,8 @@ return {
           ["<Leader>s"] = { ":GrugFarWithin<CR>", desc = "Search/Replace in selection range (ripgrep)" },
           -- 视觉模式同样禁用 K（keyword lookup）
           -- ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
+          -- 选区 gx 同样 URL 用 Chrome 打开
+          ["gx"] = { function() open_gx_visual() end, desc = "Open selected URL in Chrome or path with system handler" },
         },
         i = {},
         t = {
