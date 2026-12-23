@@ -26,6 +26,18 @@ if vim.fn.has "win32" == 1 then
   vim.o.shellxquote = ""
 end
 
+-- WSL adds Windows PATH entries under /mnt/*. Looking up missing or Mason-installed
+-- executables scans those slow 9p paths, adding 100ms+ per vim.fn.executable() call.
+if vim.fn.has "wsl" == 1 then
+  vim.env.PATH = table.concat(
+    vim.tbl_filter(
+      function(path) return not vim.startswith(path, "/mnt/") end,
+      vim.split(vim.env.PATH, ":", { plain = true })
+    ),
+    ":"
+  )
+end
+
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 
 if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
