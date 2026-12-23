@@ -43,9 +43,6 @@ return {
     -- client specific configuration can also go in `lsp/` in your configuration root (see `:h lsp-config`)
     config = {
       -- ["*"] = { capabilities = {} }, -- modify default LSP client settings such as capabilities
-      clangd = {
-        cmd = { "clangd", "--compile-commands-dir=build" },
-      },
       basedpyright = {
         -- astrocommunity 的 python pack 会把 pythonPath 强制设为 PATH 里的系统 python，
         -- 这会覆盖 basedpyright 对项目虚拟环境（如 uv 的 .venv）的自动探测。
