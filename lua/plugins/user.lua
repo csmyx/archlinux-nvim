@@ -25,6 +25,29 @@ return {
 
       -- include the default astronvim config that calls the setup call
       require "astronvim.plugins.configs.luasnip"(plugin, opts)
+
+      local s = luasnip.snippet
+      local t = luasnip.text_node
+      local i = luasnip.insert_node
+      local f = luasnip.function_node
+
+      luasnip.add_snippets("zig", {
+        -- 插入当前本地时间，例如 2026-12-22 12:34:56
+        s("now", {
+          f(function() return os.date "%Y-%m-%d %H:%M:%S" end),
+        }),
+        -- 获取单调时钟的当前时间点，可用于 Timeout.deadline
+        s("mono", {
+          t "std.Io.Clock.Timestamp.now(io, .awake)",
+        }),
+        -- obj.waitTimeout(io, .{ .duration = .{ .raw = .fromMilliseconds(100), .clock = .awake } })
+        s("wto", {
+          i(1, "event"),
+          t ".waitTimeout(io, .{ .duration = .{ .raw = .fromMilliseconds(",
+          i(2, "100"),
+          t "), .clock = .awake } })",
+        }),
+      })
     end,
   },
 
