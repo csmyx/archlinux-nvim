@@ -87,8 +87,7 @@ return {
       disable_default_keymap = true,
     },
     keys = {
-      { "<leader>Y", "<cmd>CopyFileContext<cr>", mode = "n", desc = "Copy file context" },
-      { "<leader>y", "<cmd>CopyLineContext<cr>", mode = { "n", "v" }, desc = "Copy selection/line context" },
+      { "<leader>ky", "<cmd>CopyLineContext<cr>", mode = { "n", "v" }, desc = "Copy selection/line context" },
     },
   },
 }
