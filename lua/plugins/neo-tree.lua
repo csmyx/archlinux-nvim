@@ -33,6 +33,7 @@ return {
     -- },
     opts = {
       filesystem = {
+        hijack_netrw_behavior = "disabled",
         filtered_items = {
           hide_gitignored = false, -- 建议保留为 true，维持 Git 忽略项的隐藏
           never_show = { -- 定义始终不显示的目录，覆盖 hide_gitignored 等设置
