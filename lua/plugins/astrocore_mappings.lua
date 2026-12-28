@@ -260,6 +260,27 @@ return {
       end
       swap_prefix("n", "<Leader>S", "<Leader>s")
       swap_prefix("x", "<Leader>S", "<Leader>s")
+
+      -- AI（Minuet）相关映射：<Leader>a = AI
+      opts.mappings.n["<Leader>aa"] = {
+        function()
+          require("minuet.virtualtext").action.toggle_auto_trigger()
+          vim.cmd.redrawstatus()
+        end,
+        desc = "AI: Toggle auto completion (buffer)",
+      }
+      opts.mappings.n["<Leader>ap"] = {
+        function() require("minuet.duet").action.predict() end,
+        desc = "AI: Predict next edit (Duet)",
+      }
+      opts.mappings.n["<Leader>ay"] = {
+        function() require("minuet.duet").action.apply() end,
+        desc = "AI: Apply predicted edit",
+      }
+      opts.mappings.n["<Leader>ad"] = {
+        function() require("minuet.duet").action.dismiss() end,
+        desc = "AI: Dismiss predicted edit",
+      }
     end,
   },
   {

@@ -48,23 +48,14 @@ return {
       end,
     }
 
-    -- AI completion (NeoCodeium) status: 单个白色图标，启用/全局禁用/错误未就绪三种状态
-    local NeoCodeium = {
+    -- AI completion (Minuet) status: 单个白色图标，当前 buffer 自动补全开启/关闭两态
+    local Minuet = {
       static = {
         enabled_icon = "󰚩 ",
         disabled_icon = "󱚧 ",
-        error_icon = "󱚠 ", -- 错误或未就绪（服务器连接中/未启动/异常）
-      },
-      update = {
-        "User",
-        pattern = { "NeoCodeiumServer*", "NeoCodeium*{En,Dis}abled" },
-        callback = function() vim.cmd.redrawstatus() end,
       },
       provider = function(self)
-        local ok, status, server_status = pcall(function() return require("neocodeium").get_status() end)
-        if not ok or (status ~= 0 and status ~= 1) then return self.error_icon end
-        if status == 1 then return self.disabled_icon end
-        return server_status == 0 and self.enabled_icon or self.error_icon
+        return vim.b.minuet_virtual_text_auto_trigger and self.enabled_icon or self.disabled_icon
       end,
     }
 
@@ -82,7 +73,7 @@ return {
       -- 放在 LSP 右侧：LSP 进度信息出现/变长时不会把图标往左推
       status.component.lsp(),
       { provider = " " }, -- 与 LSP 文字之间留一个小间隔
-      status.component.builder(NeoCodeium),
+      status.component.builder(Minuet),
       status.component.virtual_env(),
       -- status.component.treesitter(),
       status.component.nav(),

@@ -53,6 +53,10 @@ return {
 
   {
     "windwp/nvim-autopairs",
+    opts = {
+      -- fast_wrap 默认占用 <M-e>（buffer 级映射会覆盖 minuet 的手动触发键）
+      fast_wrap = { map = false },
+    },
     config = function(plugin, opts)
       require "astronvim.plugins.configs.nvim-autopairs"(plugin, opts) -- include the default astronvim config that calls the setup call
       -- add more custom autopairs configuration such as custom rules
