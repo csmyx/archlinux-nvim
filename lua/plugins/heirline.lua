@@ -59,6 +59,20 @@ return {
       end,
     }
 
+    -- Current tab indicator; only shown when multiple tabpages exist.
+    local TabInfo = {
+      condition = function() return vim.fn.tabpagenr("$") > 1 end,
+      update = {
+        "TabEnter",
+        "TabNew",
+        "TabClosed",
+        callback = function() vim.schedule(vim.cmd.redrawstatus) end,
+      },
+      provider = function()
+        return (" Tab %d/%d "):format(vim.fn.tabpagenr(), vim.fn.tabpagenr("$"))
+      end,
+    }
+
     opts.statusline = { -- statusline
       hl = { fg = "fg", bg = "bg" },
       status.component.mode(),
@@ -74,6 +88,7 @@ return {
       status.component.lsp(),
       { provider = " " }, -- 与 LSP 文字之间留一个小间隔
       status.component.builder(Minuet),
+      status.component.builder(TabInfo),
       status.component.virtual_env(),
       -- status.component.treesitter(),
       status.component.nav(),
