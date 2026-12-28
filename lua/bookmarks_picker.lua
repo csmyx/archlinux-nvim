@@ -98,4 +98,47 @@ function M.pick_project() M.pick(M.project_items(), "project") end
 
 function M.pick_file() M.pick(M.file_items(), "file") end
 
+local function jump_to(item)
+  local current = realpath(vim.api.nvim_buf_get_name(0))
+  if item.file ~= current then
+    vim.cmd.edit(vim.fn.fnameescape(item.file))
+  end
+  vim.api.nvim_win_set_cursor(0, { item.pos[1], item.pos[2] or 0 })
+end
+
+--- Jump to the next/previous bookmark in a sorted item list relative to the
+--- current buffer and cursor, wrapping around.
+local function jump(items, direction)
+  if #items == 0 then
+    vim.notify("No bookmarks in the current project", vim.log.levels.INFO, { title = "bookmarks" })
+    return
+  end
+  local current_file = realpath(vim.api.nvim_buf_get_name(0)) or ""
+  local current_line = vim.api.nvim_win_get_cursor(0)[1]
+  local target
+  if direction > 0 then
+    for _, item in ipairs(items) do
+      if item.file > current_file or (item.file == current_file and item.pos[1] > current_line) then
+        target = item
+        break
+      end
+    end
+    target = target or items[1]
+  else
+    for i = #items, 1, -1 do
+      local item = items[i]
+      if item.file < current_file or (item.file == current_file and item.pos[1] < current_line) then
+        target = item
+        break
+      end
+    end
+    target = target or items[#items]
+  end
+  jump_to(target)
+end
+
+function M.project_next() jump(M.project_items(), 1) end
+
+function M.project_prev() jump(M.project_items(), -1) end
+
 return M
