@@ -235,6 +235,16 @@ return {
           },
 
           ["<Leader>k"] = { desc = "More Keymaps" },
+          -- 宏：禁用容易误触的 q/@，统一改到 <Leader>k 前缀下；
+          -- 录制中按 q 仍然可以结束录制，其余时候 q 不执行任何操作
+          ["q"] = {
+            function() return vim.fn.reg_recording() ~= "" and "q" or "" end,
+            expr = true,
+            desc = "Stop macro recording (disabled otherwise)",
+          },
+          ["@"] = { "<Nop>", desc = "disabled (was: execute macro)" },
+          ["<Leader>km"] = { "q", desc = "Record macro" },
+          ["<Leader>kM"] = { "@", desc = "Execute macro" },
           ["<Leader>kr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
           -- 当前屏幕每一行直接显示跳转标签，无需输入搜索字符
           ["<Leader>kl"] = {
@@ -277,7 +287,7 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lw toggles the symbols outline
+          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lo toggles the symbols outline
           ["<Leader>ls"] = {
             function() require("snacks").picker.lsp_symbols() end,
             desc = "Search symbols",
@@ -286,14 +296,13 @@ return {
             function() require("snacks").picker.lsp_workspace_symbols { live = true } end,
             desc = "Search workspace symbols",
           },
-          ["<Leader>lw"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
+          ["<Leader>lo"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
           -- 调用链：incoming 查谁调用当前函数，outgoing 查当前函数调用了谁
-          ["<Leader>lc"] = { desc = "Call hierarchy" },
-          ["<Leader>lci"] = {
+          ["<Leader>lc"] = {
             function() require("tracegraph").open "incoming" end,
             desc = "Incoming calls (callers)",
           },
-          ["<Leader>lco"] = {
+          ["<Leader>lC"] = {
             function() require("tracegraph").open "outgoing" end,
             desc = "Outgoing calls (callees)",
           },
@@ -311,8 +320,9 @@ return {
             end,
             desc = "Save without format",
           },
-          -- 禁用内置 K 键（keyword lookup，默认调 man），防止误触
-          -- ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
+          -- 禁用内置 K 键（keyword lookup，默认调 man），防止误触；改到 <Leader>kh
+          ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
+          ["<Leader>kh"] = { "K", desc = "Man help for word under cursor" },
           -- LSP 引用：手动触发时在代码区高亮所有匹配项，并打开 quickfix
           ["grr"] = { function() lsp_references_highlight() end, desc = "LSP references (highlight)" },
           -- 当前文件内引用跳转（按需查询 documentHighlight，不再自动高亮）
@@ -355,22 +365,23 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lw toggles the symbols outline
+          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lo toggles the symbols outline
           ["<Leader>lS"] = {
             function() require("snacks").picker.lsp_workspace_symbols { live = true } end,
             desc = "Search workspace symbols",
           },
-          ["<Leader>lw"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
+          ["<Leader>lo"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
           ["<Leader>o"] = false,
           ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
+          ["<Leader>kh"] = { "K", desc = "Man help for selected text" },
+          ["@"] = { "<Nop>", desc = "disabled (was: execute macro on selection)" },
         },
         x = {
           -- 选区替换：vim 进入命令行时会自动补上 '<,'> 范围，只需输入 s/a/b/g
           ["<Leader>r"] = { ":s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
           -- grug-far 在选中行范围内查找关键词（选中文本不作为关键词，范围限定为选区行区间）
           ["<Leader>s"] = { ":GrugFarWithin<CR>", desc = "Search/Replace in selection range (ripgrep)" },
-          -- 视觉模式同样禁用 K（keyword lookup）
-          -- ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
+          -- 视觉模式同样禁用 K（keyword lookup），见上方 v 模式的 K / <Leader>kh
           -- 选区 gx 同样 URL 用 Chrome 打开
           ["gx"] = { function() open_gx_visual() end, desc = "Open selected URL in Chrome or path with system handler" },
         },
@@ -381,6 +392,30 @@ return {
         c = {
           ["<A-b>"] = { "<C-Left>" },
           ["<A-f>"] = { "<C-Right>" },
+        },
+      },
+      -- 覆盖 astrocommunity cpp pack 的 clangd_extensions 映射：
+      -- 原 <Leader>lw 和符号大纲冲突，改用 <Leader>lH（Header）
+      autocmds = {
+        clangd_extension_mappings = {
+          {
+            event = "LspAttach",
+            desc = "Map clangd source/header switch without shadowing outline",
+            callback = function(args)
+              local client = vim.lsp.get_client_by_id(args.data.client_id)
+              if not client or client.name ~= "clangd" then return end
+              require "clangd_extensions"
+              vim.schedule(function()
+                if not vim.api.nvim_buf_is_valid(args.buf) then return end
+                pcall(vim.keymap.del, "n", "<Leader>lw", { buffer = args.buf })
+                require("astrocore").set_mappings({
+                  n = {
+                    ["<Leader>lH"] = { "<Cmd>ClangdSwitchSourceHeader<CR>", desc = "Switch source/header file" },
+                  },
+                }, { buffer = args.buf })
+              end)
+            end,
+          },
         },
       },
     },
@@ -417,8 +452,8 @@ return {
     opts = {
       mappings = {
         n = {
-          -- <Leader>lw is now the symbols outline; remove the default workspace
-          -- diagnostics mapping so its buffer-local version cannot shadow it
+          -- Disable the default workspace diagnostics mapping so <Leader>lw stays
+          -- free (symbols outline is <Leader>lo)
           ["<Leader>lw"] = false,
           -- -- swap the two mappings below
           -- ["<Leader>lr"] = {
