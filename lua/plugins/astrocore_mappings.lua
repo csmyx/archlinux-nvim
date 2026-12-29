@@ -139,6 +139,16 @@ return {
             desc = "Search workspace symbols",
           },
           ["<Leader>lw"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
+          -- 调用链：incoming 查谁调用当前函数，outgoing 查当前函数调用了谁
+          ["<Leader>lc"] = { desc = "Call hierarchy" },
+          ["<Leader>lci"] = {
+            function() require("tracegraph").open "incoming" end,
+            desc = "Incoming calls (callers)",
+          },
+          ["<Leader>lco"] = {
+            function() require("tracegraph").open "outgoing" end,
+            desc = "Outgoing calls (callees)",
+          },
           ["<Leader>o"] = false,
 
           -- Save without triggering auto-format (one-shot, keeps the global/buffer auto-format toggles untouched)
