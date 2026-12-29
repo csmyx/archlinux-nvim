@@ -179,6 +179,8 @@ return {
         -- first key is the mode
         n = {
           -- second key is the lefthand side of the map
+          -- 禁用 AstroNvim 默认的 Ctrl+Q 强制退出，防止误触
+          ["<C-Q>"] = false,
 
           ["<Leader>m"] = { desc = "Bookmarks" },
 
