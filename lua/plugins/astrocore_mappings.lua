@@ -277,26 +277,16 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lw toggles the symbols outline
+          -- <Leader>lS 为 lspsaga outline；符号搜索放在 ls（当前符号）和 lW（工作区符号）
           ["<Leader>ls"] = {
             function() require("snacks").picker.lsp_symbols() end,
             desc = "Search symbols",
           },
-          ["<Leader>lS"] = {
+          ["<Leader>lW"] = {
             function() require("snacks").picker.lsp_workspace_symbols { live = true } end,
             desc = "Search workspace symbols",
           },
           ["<Leader>lw"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
-          -- 调用链：incoming 查谁调用当前函数，outgoing 查当前函数调用了谁
-          ["<Leader>lc"] = { desc = "Call hierarchy" },
-          ["<Leader>lci"] = {
-            function() vim.cmd "Lspsaga incoming_calls" end,
-            desc = "Incoming calls (callers)",
-          },
-          ["<Leader>lco"] = {
-            function() vim.cmd "Lspsaga outgoing_calls" end,
-            desc = "Outgoing calls (callees)",
-          },
           ["<Leader>o"] = false,
 
           -- Save without triggering auto-format (one-shot, keeps the global/buffer auto-format toggles untouched)
@@ -355,8 +345,8 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lw toggles the symbols outline
-          ["<Leader>lS"] = {
+          -- <Leader>lS 为 lspsaga outline；工作区符号搜索放在 lW
+          ["<Leader>lW"] = {
             function() require("snacks").picker.lsp_workspace_symbols { live = true } end,
             desc = "Search workspace symbols",
           },
