@@ -290,11 +290,11 @@ return {
           -- 调用链：incoming 查谁调用当前函数，outgoing 查当前函数调用了谁
           ["<Leader>lc"] = { desc = "Call hierarchy" },
           ["<Leader>lci"] = {
-            function() require("tracegraph").open "incoming" end,
+            function() vim.cmd "Lspsaga incoming_calls" end,
             desc = "Incoming calls (callers)",
           },
           ["<Leader>lco"] = {
-            function() require("tracegraph").open "outgoing" end,
+            function() vim.cmd "Lspsaga outgoing_calls" end,
             desc = "Outgoing calls (callees)",
           },
           ["<Leader>o"] = false,
