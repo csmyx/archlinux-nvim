@@ -40,6 +40,7 @@ local function tracegraph_to_quickfix()
 
   local title = vim.trim(lines[1] or "Tracegraph call hierarchy")
   vim.fn.setqflist({}, "r", { title = title, items = items })
+  require("tracegraph").close()
   vim.cmd("copen")
 end
 
