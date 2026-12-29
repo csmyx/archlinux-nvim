@@ -45,6 +45,12 @@ return {
             Hint = "󱠁",
             Info = "",
           },
+          kinds = {
+            Function = "󰊕 ",
+            Method = "󰡱 ",
+            Null = " ",
+            Struct = " ",
+          },
         },
       },
       notifier = { enabled = true },
