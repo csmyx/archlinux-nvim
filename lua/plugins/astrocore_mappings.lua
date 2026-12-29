@@ -252,12 +252,12 @@ return {
           ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["[b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- Lowercase c always jumps multicursors; uppercase C always jumps chunks
-          -- (Git hunks in normal buffers, diff hunks in diff views).
-          ["]c"] = { "]C", desc = "Next multicursor" },
-          ["[c"] = { "[C", desc = "Previous multicursor" },
-          ["]C"] = { function() jump_chunk(1) end, desc = "Next chunk" },
-          ["[C"] = { function() jump_chunk(-1) end, desc = "Previous chunk" },
+          -- Lowercase c always jumps chunks (Git hunks in normal buffers, diff hunks
+          -- in diff views); uppercase C always jumps multicursors.
+          ["]c"] = { function() jump_chunk(1) end, desc = "Next chunk" },
+          ["[c"] = { function() jump_chunk(-1) end, desc = "Previous chunk" },
+          ["]C"] = { "]C", desc = "Next multicursor" },
+          ["[C"] = { "[C", desc = "Previous multicursor" },
 
           -- mappings seen under group name "Buffer"
           ["<Leader>bd"] = {
