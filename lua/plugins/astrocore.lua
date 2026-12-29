@@ -13,18 +13,15 @@ return {
       large_buf = { size = 1024 * 256, lines = 10000 }, -- set global limits for large files for disabling features like treesitter
       autopairs = true, -- enable autopairs at start
       cmp = true, -- enable completion at start
-      diagnostics = { virtual_text = true, virtual_lines = false }, -- diagnostic settings on startup
+      diagnostics = { virtual_text = false, virtual_lines = false }, -- diagnostic settings on startup
       highlighturl = true, -- highlight URLs at start
       notifications = true, -- enable notifications at start
     },
     -- Diagnostics configuration (for vim.diagnostics.config({...})) when diagnostics are on
     diagnostics = {
-      -- Only errors keep their virtual text message.
-      -- Warnings, infos and hints show just their sign icon.
-      virtual_text = true,
-      -- virtual_text = {
-      --   severity = { vim.diagnostic.severity.ERROR },
-      -- },
+      -- 默认关闭 virtual text / virtual lines，只保留 sign、underline 等
+      virtual_text = false,
+      virtual_lines = false,
       underline = true,
     },
     -- passed to `vim.filetype.add`
