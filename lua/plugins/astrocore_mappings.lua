@@ -169,6 +169,45 @@ local function open_gx_visual()
   open_gx_target(table.concat(vim.iter(lines):map(vim.trim):totable()))
 end
 
+local function has_diff_on_line(lnum)
+  if vim.fn.diff_filler(lnum) > 0 then return true end
+  local line = vim.fn.getline(lnum)
+  for col = 1, #line do
+    if vim.fn.diff_hlID(lnum, col) ~= 0 then return true end
+  end
+  return false
+end
+
+local function diff_chunk_step(dir)
+  local before = vim.api.nvim_win_get_cursor(0)[1]
+  vim.cmd("normal! " .. (dir > 0 and "]c" or "[c"))
+  if vim.api.nvim_win_get_cursor(0)[1] ~= before then return end
+  if dir > 0 then
+    if has_diff_on_line(1) then
+      vim.cmd "normal! gg"
+    else
+      vim.cmd "normal! gg]c"
+    end
+  else
+    local last = vim.api.nvim_buf_line_count(0)
+    if has_diff_on_line(last) then
+      vim.cmd "normal! G"
+    else
+      vim.cmd "normal! G[c"
+    end
+  end
+end
+
+local function jump_chunk(dir)
+  if vim.wo.diff then
+    for _ = 1, vim.v.count1 do
+      diff_chunk_step(dir)
+    end
+  else
+    require("gitsigns").nav_hunk(dir > 0 and "next" or "prev", { wrap = true })
+  end
+end
+
 return {
   {
     "AstroNvim/astrocore",
@@ -217,26 +256,8 @@ return {
           -- (Git hunks in normal buffers, diff hunks in diff views).
           ["]c"] = { "]C", desc = "Next multicursor" },
           ["[c"] = { "[C", desc = "Previous multicursor" },
-          ["]C"] = {
-            function()
-              if vim.wo.diff then
-                vim.cmd("normal! " .. (vim.v.count > 0 and vim.v.count or "") .. "]c")
-              else
-                require("gitsigns").nav_hunk "next"
-              end
-            end,
-            desc = "Next chunk",
-          },
-          ["[C"] = {
-            function()
-              if vim.wo.diff then
-                vim.cmd("normal! " .. (vim.v.count > 0 and vim.v.count or "") .. "[c")
-              else
-                require("gitsigns").nav_hunk "prev"
-              end
-            end,
-            desc = "Previous chunk",
-          },
+          ["]C"] = { function() jump_chunk(1) end, desc = "Next chunk" },
+          ["[C"] = { function() jump_chunk(-1) end, desc = "Previous chunk" },
 
           -- mappings seen under group name "Buffer"
           ["<Leader>bd"] = {
@@ -295,22 +316,22 @@ return {
           -- LSP 引用：手动触发时在代码区高亮所有匹配项，并打开 quickfix
           ["grr"] = { function() lsp_references_highlight() end, desc = "LSP references (highlight)" },
           -- 当前文件内引用跳转（按需查询 documentHighlight，不再自动高亮）
-          ["]r"] = { function() buffer_ref_jump(1) end, desc = "Next reference (cyclic)" },
-          ["[r"] = { function() buffer_ref_jump(-1) end, desc = "Previous reference (cyclic)" },
+          ["]r"] = { function() buffer_ref_jump(1) end, desc = "Next reference" },
+          ["[r"] = { function() buffer_ref_jump(-1) end, desc = "Previous reference" },
           -- quickfix 循环跳转（覆盖 nvim 内置 ]q/[q 到末尾报 E553 的行为）
-          ["]q"] = { function() quickfix_jump(1) end, desc = "Next quickfix (cyclic)" },
-          ["[q"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix (cyclic)" },
+          ["]q"] = { function() quickfix_jump(1) end, desc = "Next quickfix" },
+          ["[q"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix" },
           -- Alt+]/Alt+[ 同 ]q/[q 的循环 quickfix 跳转
-          ["<A-]>"] = { function() quickfix_jump(1) end, desc = "Next quickfix (cyclic)" },
-          ["<A-[>"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix (cyclic)" },
+          ["<A-]>"] = { function() quickfix_jump(1) end, desc = "Next quickfix" },
+          ["<A-[>"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix" },
           -- Alt+n/p 同 ]r/[r 的循环引用跳转
-          ["<A-n>"] = { function() buffer_ref_jump(1) end, desc = "Next reference (cyclic)" },
-          ["<A-p>"] = { function() buffer_ref_jump(-1) end, desc = "Previous reference (cyclic)" },
+          ["<A-n>"] = { function() buffer_ref_jump(1) end, desc = "Next reference" },
+          ["<A-p>"] = { function() buffer_ref_jump(-1) end, desc = "Previous reference" },
           -- 全局（跨文件）循环引用跳转
-          ["]R"] = { function() global_ref_jump(1) end, desc = "Next reference (global, cyclic)" },
-          ["[R"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global, cyclic)" },
-          ["<A-N>"] = { function() global_ref_jump(1) end, desc = "Next reference (global, cyclic)" },
-          ["<A-P>"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global, cyclic)" },
+          ["]R"] = { function() global_ref_jump(1) end, desc = "Next reference (global)" },
+          ["[R"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global)" },
+          ["<A-N>"] = { function() global_ref_jump(1) end, desc = "Next reference (global)" },
+          ["<A-P>"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global)" },
           -- 符号跳转挪到 ]s/]S；内置的“下一个拼写错误”]s 让给 ]y
           ["]s"] = { function() require("aerial").next(vim.v.count1) end, desc = "Next symbol" },
           ["]S"] = { function() require("aerial").next_up(vim.v.count1) end, desc = "Previous symbol" },
