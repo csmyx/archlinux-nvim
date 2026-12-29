@@ -1,5 +1,50 @@
 -- 全局（跨文件）循环引用跳转：首次按键将 LSP references 收集进 quickfix，之后在列表内循环
 local refs_pending = false
+
+local ref_hl_ns = vim.api.nvim_create_namespace "lsp_reference_highlights"
+local ref_hl_augroup = vim.api.nvim_create_augroup("lsp_reference_highlights", { clear = true })
+
+local function clear_ref_highlights()
+  vim.api.nvim_clear_autocmds { group = ref_hl_augroup }
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_clear_namespace(buf, ref_hl_ns, 0, -1) end
+  end
+end
+
+local function highlight_ref_items(items)
+  for _, item in ipairs(items) do
+    local bufnr = item.filename and vim.fn.bufnr(item.filename) or -1
+    if bufnr ~= -1 and vim.api.nvim_buf_is_loaded(bufnr) and item.lnum and item.col then
+      pcall(vim.api.nvim_buf_set_extmark, bufnr, ref_hl_ns, item.lnum - 1, item.col - 1, {
+        end_row = (item.end_lnum or item.lnum) - 1,
+        end_col = (item.end_col or item.col + 1) - 1,
+        hl_group = "LspReferenceRead",
+        priority = 200,
+      })
+    end
+  end
+  local qfwin = vim.api.nvim_get_current_win()
+  if vim.bo[vim.api.nvim_win_get_buf(qfwin)].filetype == "qf" then
+    vim.api.nvim_create_autocmd("WinClosed", {
+      group = ref_hl_augroup,
+      pattern = tostring(qfwin),
+      once = true,
+      callback = clear_ref_highlights,
+    })
+  end
+end
+
+local function lsp_references_highlight()
+  clear_ref_highlights()
+  vim.lsp.buf.references(nil, {
+    on_list = function(list)
+      vim.fn.setqflist({}, " ", list)
+      vim.cmd "botright copen"
+      highlight_ref_items(list.items)
+    end,
+  })
+end
+
 local function global_ref_jump(dir)
   local count = vim.v.count1
   local win = vim.api.nvim_get_current_win()
@@ -19,12 +64,56 @@ local function global_ref_jump(dir)
         refs_pending = false
         vim.fn.setqflist({}, " ", list)
         vim.cmd "botright copen"
+        highlight_ref_items(list.items)
         local size = #list.items
         local idx = dir > 0 and math.min(count, size) or math.max(size - count + 1, 1)
         jump_to(idx)
       end,
     })
   end
+end
+
+-- 当前文件内循环引用跳转：按键时按需查询 LSP documentHighlight，不依赖 snacks.words 的自动高亮
+local function buffer_ref_jump(dir)
+  local count = vim.v.count1
+  local win = vim.api.nvim_get_current_win()
+  local bufnr = vim.api.nvim_win_get_buf(win)
+  local clients = vim.lsp.get_clients { bufnr = bufnr, method = "textDocument/documentHighlight" }
+  if #clients == 0 then return end
+  vim.lsp.buf_request_all(bufnr, "textDocument/documentHighlight", function(client)
+    return vim.lsp.util.make_position_params(win, client.offset_encoding)
+  end, function(results)
+    if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= bufnr then return end
+    local ranges = {}
+    for client_id, res in pairs(results) do
+      local client = vim.lsp.get_client_by_id(client_id)
+      if client and vim.islist(res.result) then
+        for _, highlight in ipairs(res.result) do
+          local r = vim.range.lsp(bufnr, highlight.range, client.offset_encoding)
+          ranges[#ranges + 1] = { r.start_row + 1, r.start_col, r.end_row + 1, r.end_col }
+        end
+      end
+    end
+    if #ranges == 0 then return end
+    table.sort(ranges, function(a, b)
+      if a[1] ~= b[1] then return a[1] < b[1] end
+      return a[2] < b[2]
+    end)
+    local cursor = vim.api.nvim_win_get_cursor(win)
+    local idx
+    for i, r in ipairs(ranges) do
+      local row, col = cursor[1], cursor[2]
+      local after_start = row > r[1] or (row == r[1] and col >= r[2])
+      local before_end = row < r[3] or (row == r[3] and col < r[4])
+      if after_start and before_end then
+        idx = i
+        break
+      end
+    end
+    if not idx then return end
+    local target = ranges[((idx - 1 + dir * count) % #ranges) + 1]
+    vim.api.nvim_win_set_cursor(win, { target[1], target[2] })
+  end)
 end
 
 -- quickfix 循环跳转（覆盖 nvim 内置 ]q/[q 到末尾报 E553 的行为）
@@ -176,12 +265,11 @@ return {
           },
           -- 禁用内置 K 键（keyword lookup，默认调 man），防止误触
           -- ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
-          -- 引用跳转循环化（snacks.words 自带 cycle 参数，覆盖 AstroNvim 默认的非循环版本）
-          ["]r"] = { function() require("snacks").words.jump(vim.v.count1, true) end, desc = "Next reference (cyclic)" },
-          ["[r"] = {
-            function() require("snacks").words.jump(-vim.v.count1, true) end,
-            desc = "Previous reference (cyclic)",
-          },
+          -- LSP 引用：手动触发时在代码区高亮所有匹配项，并打开 quickfix
+          ["grr"] = { function() lsp_references_highlight() end, desc = "LSP references (highlight)" },
+          -- 当前文件内引用跳转（按需查询 documentHighlight，不再自动高亮）
+          ["]r"] = { function() buffer_ref_jump(1) end, desc = "Next reference (cyclic)" },
+          ["[r"] = { function() buffer_ref_jump(-1) end, desc = "Previous reference (cyclic)" },
           -- quickfix 循环跳转（覆盖 nvim 内置 ]q/[q 到末尾报 E553 的行为）
           ["]q"] = { function() quickfix_jump(1) end, desc = "Next quickfix (cyclic)" },
           ["[q"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix (cyclic)" },
@@ -189,14 +277,8 @@ return {
           ["<A-]>"] = { function() quickfix_jump(1) end, desc = "Next quickfix (cyclic)" },
           ["<A-[>"] = { function() quickfix_jump(-1) end, desc = "Previous quickfix (cyclic)" },
           -- Alt+n/p 同 ]r/[r 的循环引用跳转
-          ["<A-n>"] = {
-            function() require("snacks").words.jump(vim.v.count1, true) end,
-            desc = "Next reference (cyclic)",
-          },
-          ["<A-p>"] = {
-            function() require("snacks").words.jump(-vim.v.count1, true) end,
-            desc = "Previous reference (cyclic)",
-          },
+          ["<A-n>"] = { function() buffer_ref_jump(1) end, desc = "Next reference (cyclic)" },
+          ["<A-p>"] = { function() buffer_ref_jump(-1) end, desc = "Previous reference (cyclic)" },
           -- 全局（跨文件）循环引用跳转
           ["]R"] = { function() global_ref_jump(1) end, desc = "Next reference (global, cyclic)" },
           ["[R"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global, cyclic)" },
