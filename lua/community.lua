@@ -20,10 +20,6 @@ return {
   { import = "astrocommunity.motion.mini-surround" },
   { import = "astrocommunity.search.grug-far-nvim" },
   { import = "astrocommunity.markdown-and-latex.render-markdown-nvim" },
-
-  ---- lsp ----
-  { import = "astrocommunity.lsp.lspsaga-nvim" },
-
   -- { import = "astrocommunity.split-and-window.windows-nvim" },
 
   ---- ui/ux ----
