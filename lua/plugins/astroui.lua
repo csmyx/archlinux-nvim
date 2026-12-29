@@ -13,15 +13,18 @@ return {
     -- colorscheme = "catppuccin",
     -- colorscheme = "dracula",
     -- colorscheme = "tokyonight",
-    -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
-    -- highlights = {
-    --   init = { -- this table overrides highlights in all themes
-    --     -- Normal = { bg = "#000000" },
-    --   },
-    --   astrodark = { -- a table of overrides/changes when applying the astrotheme theme
-    --     -- Normal = { bg = "#000000" },
-    --   },
-    -- },
+    -- 只针对 astrodark 做高对比度配色覆盖，其它主题保持各自默认值。
+    highlights = {
+      astrodark = {
+        -- 搜索匹配项（*、/、n/N 等非当前匹配）：用主题强调蓝底深字，
+        -- 与当前匹配 CurSearch/IncSearch 的粉紫底区分开。
+        Search = { fg = "#1A1D23", bg = "#50A4E9" },
+        -- LSP 引用高亮：用主题黄色底深字，避免原背景 #23272F 与代码背景太接近。
+        LspReferenceRead = { fg = "#1A1D23", bg = "#D09214" },
+        LspReferenceText = { fg = "#1A1D23", bg = "#D09214" },
+        LspReferenceWrite = { fg = "#1A1D23", bg = "#D09214" },
+      },
+    },
   },
   -- AstroUI 的 lazygit 主题集成会把 `<lazygit 配置目录>/config.yml` 写进
   -- `LG_CONFIG_FILE`。lazygit 对显式列出的配置文件要求必须存在，缺失时直接
