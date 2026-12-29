@@ -287,7 +287,29 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- Swapped: <Leader>lS searches workspace symbols, <Leader>lo toggles the symbols outline
+          -- 符号与预览：g 前缀直接跳转，<Leader>l 前缀走 picker/peek 预览
+          -- implementation 对应 gri / <Leader>li（与 grr / <Leader>lr 同构）
+          ["<Leader>li"] = {
+            function() require("snacks").picker.lsp_implementations() end,
+            desc = "Search implementations",
+          },
+          ["<Leader>lI"] = {
+            function() vim.cmd.checkhealth "vim.lsp" end,
+            desc = "Lsp Information",
+          },
+          ["<Leader>ld"] = {
+            function() require("lspeek").peek_definition() end,
+            desc = "Peek definition",
+          },
+          ["<Leader>ly"] = {
+            function() require("lspeek").peek_type_definition() end,
+            desc = "Peek type definition",
+          },
+          -- <Leader>ld 改用 peek definition 后，诊断浮窗挪到 le
+          ["<Leader>le"] = {
+            function() vim.diagnostic.open_float() end,
+            desc = "Hover diagnostics",
+          },
           ["<Leader>ls"] = {
             function() require("snacks").picker.lsp_symbols() end,
             desc = "Search symbols",
@@ -455,6 +477,8 @@ return {
           -- Disable the default workspace diagnostics mapping so <Leader>lw stays
           -- free (symbols outline is <Leader>lo)
           ["<Leader>lw"] = false,
+          -- <Leader>lG 与 <Leader>lS 都是工作区符号，统一只用 <Leader>lS
+          ["<Leader>lG"] = false,
           -- -- swap the two mappings below
           -- ["<Leader>lr"] = {
           --   function() vim.lsp.buf.references() end,

@@ -89,10 +89,36 @@ return {
         -- a `cond` key can provided as the string of a server capability to be required to attach, or a function with `client` and `bufnr` parameters from the `on_attach` that returns a boolean
         -- declaration is bound to gs; disable the default gD mapping
         gD = false,
+        gI = false,
         gs = {
           function() vim.lsp.buf.declaration() end,
           desc = "Declaration of current symbol",
           cond = "textDocument/declaration",
+        },
+        gri = {
+          function() vim.lsp.buf.implementation() end,
+          desc = "Implementation of current symbol",
+          cond = "textDocument/implementation",
+        },
+        -- <Leader>l 系列：与 g 系列一一对应的 picker/操作映射
+        ["<Leader>lr"] = {
+          function() require("snacks").picker.lsp_references() end,
+          desc = "Search references",
+          cond = "textDocument/references",
+        },
+        ["<Leader>lR"] = false,
+        -- none-ls 默认占用 <Leader>lI 显示 NullLsInfo；现在 <Leader>lI 是 LSP info，
+        -- NullLsInfo 已挪到 <Leader>lN
+        ["<Leader>lI"] = false,
+        ["<Leader>ln"] = {
+          function() vim.lsp.buf.rename() end,
+          desc = "Rename current symbol",
+          cond = "textDocument/rename",
+        },
+        ["<Leader>lN"] = {
+          function() vim.cmd "NullLsInfo" end,
+          desc = "Null-ls information",
+          cond = function() return vim.fn.exists ":NullLsInfo" > 0 end,
         },
         ["<Leader>uY"] = {
           function() require("astrolsp.toggles").buffer_semantic_tokens() end,
