@@ -106,6 +106,17 @@ return {
 
           ["<Leader>k"] = { desc = "More Keymaps" },
           ["<Leader>kr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
+          -- 当前屏幕每一行直接显示跳转标签，无需输入搜索字符
+          ["<Leader>kl"] = {
+            function()
+              require("flash").jump({
+                search = { mode = "search", max_length = 0 },
+                label = { after = { 0, 0 } },
+                pattern = "^",
+              })
+            end,
+            desc = "Jump to visible line (flash labels)",
+          },
 
           -- navigate buffer tabs
           ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
