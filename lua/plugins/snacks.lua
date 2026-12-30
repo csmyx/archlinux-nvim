@@ -48,7 +48,9 @@ return {
           kinds = {
             Function = "󰊕 ",
             Method = "󰡱 ",
+            Namespace = " ",
             Null = " ",
+            Object = "󰅩 ",
             Struct = " ",
           },
         },
