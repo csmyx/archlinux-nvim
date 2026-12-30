@@ -87,6 +87,12 @@ return {
     mappings = {
       n = {
         -- a `cond` key can provided as the string of a server capability to be required to attach, or a function with `client` and `bufnr` parameters from the `on_attach` that returns a boolean
+        -- 普通 K 在 LSP attach 时恢复为 hover（查看函数签名/文档）；非 LSP buffer 仍保持禁用
+        K = {
+          function() vim.lsp.buf.hover() end,
+          desc = "Hover symbol details",
+          cond = "textDocument/hover",
+        },
         -- g 系列统一为 gr 前缀：禁用旧的 gd/gy/gs/gD/gI，改用 grd/grt/grD/gri/grs
         -- gd = false,
         gy = false,
