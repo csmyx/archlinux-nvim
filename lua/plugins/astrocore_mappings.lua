@@ -365,11 +365,9 @@ return {
           ["[R"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global)" },
           ["<A-N>"] = { function() global_ref_jump(1) end, desc = "Next reference (global)" },
           ["<A-P>"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global)" },
-          -- 符号跳转挪到 ]s/]S；内置的“下一个拼写错误”]s 让给 ]y
+          -- 符号跳转使用 ]s/[s（覆盖内置的拼写错误跳转）
           ["]s"] = { function() require("aerial").next(vim.v.count1) end, desc = "Next symbol" },
-          ["]S"] = { function() require("aerial").next_up(vim.v.count1) end, desc = "Previous symbol" },
-          -- NOTE: ]y must stay non-recursive so it reaches the built-in ]s instead of the new mapping
-          ["]y"] = { "]s", desc = "Next misspelled word" },
+          ["[s"] = { function() require("aerial").prev(vim.v.count1) end, desc = "Previous symbol" },
           -- 保留当前窗口，关闭其他所有窗口（:only）
           ["<A-q>"] = { "<C-w>o", desc = "Close all other windows" },
           -- URL 用 Chrome 打开，其他路径仍交给系统默认处理器
