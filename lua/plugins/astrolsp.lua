@@ -88,7 +88,7 @@ return {
       n = {
         -- a `cond` key can provided as the string of a server capability to be required to attach, or a function with `client` and `bufnr` parameters from the `on_attach` that returns a boolean
         -- g 系列统一为 gr 前缀：禁用旧的 gd/gy/gs/gD/gI，改用 grd/grt/grD/gri/grs
-        gd = false,
+        -- gd = false,
         gy = false,
         gD = false,
         gI = false,

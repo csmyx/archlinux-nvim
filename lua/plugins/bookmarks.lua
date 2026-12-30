@@ -1,18 +1,18 @@
 local function set_nav_maps(bufnr)
   local map = vim.keymap.set
-  map("n", "]m", function() require("bookmarks").bookmark_next() end, {
+  map("n", "]M", function() require("bookmarks").bookmark_next() end, {
     buffer = bufnr,
     desc = "Next bookmark (file)",
   })
-  map("n", "[m", function() require("bookmarks").bookmark_prev() end, {
+  map("n", "[M", function() require("bookmarks").bookmark_prev() end, {
     buffer = bufnr,
     desc = "Previous bookmark (file)",
   })
-  map("n", "]M", function() require("bookmarks_picker").project_next() end, {
+  map("n", "]m", function() require("bookmarks_picker").project_next() end, {
     buffer = bufnr,
     desc = "Next bookmark (project)",
   })
-  map("n", "[M", function() require("bookmarks_picker").project_prev() end, {
+  map("n", "[m", function() require("bookmarks_picker").project_prev() end, {
     buffer = bufnr,
     desc = "Previous bookmark (project)",
   })
@@ -37,15 +37,15 @@ return {
   },
   keys = {
     { "<leader>mm", function() require("bookmarks").bookmark_toggle() end, desc = "Toggle bookmark" },
-    { "<leader>m]", function() require("bookmarks").bookmark_next() end, desc = "Next bookmark (file)" },
-    { "<leader>m[", function() require("bookmarks").bookmark_prev() end, desc = "Previous bookmark (file)" },
-    { "]m", function() require("bookmarks").bookmark_next() end, desc = "Next bookmark (file)" },
-    { "[m", function() require("bookmarks").bookmark_prev() end, desc = "Previous bookmark (file)" },
-    { "]M", function() require("bookmarks_picker").project_next() end, desc = "Next bookmark (project)" },
-    { "[M", function() require("bookmarks_picker").project_prev() end, desc = "Previous bookmark (project)" },
+    -- { "<leader>m]", function() require("bookmarks").bookmark_next() end, desc = "Next bookmark (file)" },
+    -- { "<leader>m[", function() require("bookmarks").bookmark_prev() end, desc = "Previous bookmark (file)" },
+    { "]M", function() require("bookmarks").bookmark_next() end, desc = "Next bookmark (file)" },
+    { "[M", function() require("bookmarks").bookmark_prev() end, desc = "Previous bookmark (file)" },
+    { "]m", function() require("bookmarks_picker").project_next() end, desc = "Next bookmark (project)" },
+    { "[m", function() require("bookmarks_picker").project_prev() end, desc = "Previous bookmark (project)" },
     { "<leader>ma", function() require("bookmarks").bookmark_ann() end, desc = "Annotate bookmark" },
-    { "<leader>ml", function() require("bookmarks_picker").pick_file() end, desc = "Bookmarks (current file)" },
-    { "<leader>mL", function() require("bookmarks_picker").pick_project() end, desc = "Bookmarks (project)" },
+    { "<leader>mL", function() require("bookmarks_picker").pick_file() end, desc = "Bookmarks (current file)" },
+    { "<leader>ml", function() require("bookmarks_picker").pick_project() end, desc = "Bookmarks (project)" },
     { "<leader>ms", function() require("bookmarks").toggle_scope() end, desc = "Toggle project bookmark scope" },
     { "<leader>mc", function() require("bookmarks").bookmark_clean() end, desc = "Clear buffer bookmarks" },
     { "<leader>mC", function() require("bookmarks").bookmark_clear_all() end, desc = "Clear all bookmarks" },
