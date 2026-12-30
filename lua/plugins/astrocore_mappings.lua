@@ -360,6 +360,9 @@ return {
           -- Alt+n/p 同 ]r/[r 的循环引用跳转
           ["<A-n>"] = { function() buffer_ref_jump(1) end, desc = "Next reference" },
           ["<A-p>"] = { function() buffer_ref_jump(-1) end, desc = "Previous reference" },
+          -- Alt+Left/Right 同 Ctrl-O/Ctrl-I（jumplist 后退/前进），便于映射鼠标侧键
+          ["<A-Left>"] = { "<C-o>", desc = "Jump back (jumplist)" },
+          ["<A-Right>"] = { "<C-i>", desc = "Jump forward (jumplist)" },
           -- 全局（跨文件）循环引用跳转
           ["]R"] = { function() global_ref_jump(1) end, desc = "Next reference (global)" },
           ["[R"] = { function() global_ref_jump(-1) end, desc = "Previous reference (global)" },
