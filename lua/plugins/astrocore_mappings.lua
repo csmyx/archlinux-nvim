@@ -287,8 +287,9 @@ return {
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- 符号与预览：g 前缀直接跳转，<Leader>l 前缀走 picker/peek 预览
+          -- 符号与预览：gr 前缀直接跳转，<Leader>l 前缀走 picker/peek 预览
           -- implementation 对应 gri / <Leader>li（与 grr / <Leader>lr 同构）
+          ["gO"] = { "<Nop>", desc = "disabled (document symbols: use grs)" },
           ["<Leader>li"] = {
             function() require("snacks").picker.lsp_implementations() end,
             desc = "Search implementations",
@@ -301,7 +302,7 @@ return {
             function() require("lspeek").peek_definition() end,
             desc = "Peek definition",
           },
-          ["<Leader>ly"] = {
+          ["<Leader>lt"] = {
             function() require("lspeek").peek_type_definition() end,
             desc = "Peek type definition",
           },

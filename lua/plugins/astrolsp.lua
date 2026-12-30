@@ -87,10 +87,22 @@ return {
     mappings = {
       n = {
         -- a `cond` key can provided as the string of a server capability to be required to attach, or a function with `client` and `bufnr` parameters from the `on_attach` that returns a boolean
-        -- declaration is bound to gs; disable the default gD mapping
+        -- g 系列统一为 gr 前缀：禁用旧的 gd/gy/gs/gD/gI，改用 grd/grt/grD/gri/grs
+        gd = false,
+        gy = false,
         gD = false,
         gI = false,
-        gs = {
+        grd = {
+          function() vim.lsp.buf.definition() end,
+          desc = "Show the definition of current symbol",
+          cond = "textDocument/definition",
+        },
+        grt = {
+          function() vim.lsp.buf.type_definition() end,
+          desc = "Definition of current type",
+          cond = "textDocument/typeDefinition",
+        },
+        grD = {
           function() vim.lsp.buf.declaration() end,
           desc = "Declaration of current symbol",
           cond = "textDocument/declaration",
@@ -99,6 +111,11 @@ return {
           function() vim.lsp.buf.implementation() end,
           desc = "Implementation of current symbol",
           cond = "textDocument/implementation",
+        },
+        grs = {
+          function() vim.lsp.buf.document_symbol() end,
+          desc = "Document symbols",
+          cond = "textDocument/documentSymbol",
         },
         -- <Leader>l 系列：与 g 系列一一对应的 picker/操作映射
         ["<Leader>lr"] = {
