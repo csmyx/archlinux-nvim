@@ -378,7 +378,7 @@ return {
           -- Alt+m/M same as vim builtin ]}/[{ brace block jump
           -- NOTE: never map <C-m>: it is the same keycode as <CR> (Enter)
           ["<A-m>"] = { "]}", desc = "Next unmatched brace" },
-          -- ["<A-M>"] = { "[{", desc = "Previous unmatched brace" },
+          ["<A-M>"] = { "[{", desc = "Previous unmatched brace" },
         },
         v = {
           ["gh"] = { "^", desc = "go to head of line" },
