@@ -235,16 +235,20 @@ return {
           },
 
           ["<Leader>k"] = { desc = "More Keymaps" },
-          -- 宏：禁用容易误触的 q/@，统一改到 <Leader>k 前缀下；
-          -- 录制中按 q 仍然可以结束录制，其余时候 q 不执行任何操作
+          -- 禁用单按 q 开始宏录制，宏操作改到 qm/qM 前缀；
+          -- 显式恢复 q=、q:、q/、q? 这些 q 开头的内置命令，
+          -- 录制中按 q 仍然用于结束录制。
           ["q"] = {
             function() return vim.fn.reg_recording() ~= "" and "q" or "" end,
             expr = true,
             desc = "Stop macro recording (disabled otherwise)",
           },
-          ["@"] = { "<Nop>", desc = "disabled (was: execute macro)" },
-          ["<Leader>km"] = { "q", desc = "Record macro" },
-          ["<Leader>kM"] = { "@", desc = "Execute macro" },
+          ["q="] = { "q=", desc = "Toggle multicursor follow mode" },
+          ["q:"] = { "q:", desc = "Command-line window" },
+          ["q/"] = { "q/", desc = "Search history" },
+          ["q?"] = { "q?", desc = "Search history (backward)" },
+          ["qm"] = { "q", desc = "Record macro (then register)" },
+          ["qM"] = { "@", desc = "Execute macro (then register)" },
           ["<Leader>kr"] = { ":%s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
           -- 当前屏幕每一行直接显示跳转标签，无需输入搜索字符
           ["<Leader>kl"] = {
@@ -398,7 +402,6 @@ return {
           ["<Leader>o"] = false,
           ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
           ["<Leader>kh"] = { "K", desc = "Man help for selected text" },
-          ["@"] = { "<Nop>", desc = "disabled (was: execute macro on selection)" },
         },
         x = {
           -- 选区替换：vim 进入命令行时会自动补上 '<,'> 范围，只需输入 s/a/b/g
