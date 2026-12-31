@@ -232,6 +232,107 @@ local function jump_chunk(dir)
   end
 end
 
+local jump_marks = {}
+
+local function jump_entry_eq(a, b)
+  return a.bufnr == b.bufnr and a.lnum == b.lnum and (a.col or 0) == (b.col or 0)
+end
+
+local function mark_jumplist()
+  local win = vim.api.nvim_get_current_win()
+  local jumps = vim.fn.getjumplist(win)
+  local list, idx = jumps[1], jumps[2]
+  local base = {}
+  for i = 1, idx do
+    local entry = list[i]
+    base[#base + 1] = {
+      bufnr = entry.bufnr,
+      lnum = entry.lnum,
+      col = entry.col or 0,
+    }
+  end
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  base[#base + 1] = {
+    bufnr = vim.api.nvim_get_current_buf(),
+    lnum = cursor[1],
+    col = cursor[2],
+  }
+  jump_marks[win] = { base = base }
+  vim.cmd "normal! m'"
+  vim.notify("Jumplist mark set", vim.log.levels.INFO, { title = "Jumplist" })
+end
+
+local function clear_jumplist_after_mark()
+  local win = vim.api.nvim_get_current_win()
+  local data = jump_marks[win]
+  jump_marks[win] = nil
+
+  local function fallback(msg)
+    vim.cmd "clearjumps"
+    vim.notify(msg, vim.log.levels.WARN, { title = "Jumplist" })
+  end
+
+  if not data then
+    vim.cmd "clearjumps"
+    vim.notify("Cleared jumplist", vim.log.levels.INFO, { title = "Jumplist" })
+    return
+  end
+  if not vim.o.jumpoptions:find("stack", 1, true) then
+    return fallback("jumpoptions must include 'stack'; cleared entire jumplist")
+  end
+
+  local jumps = vim.fn.getjumplist(win)
+  local list, idx = jumps[1], jumps[2]
+  local base = data.base
+  local matches = #list >= #base
+  if matches then
+    for i = 1, #base do
+      if not jump_entry_eq(list[i], base[i]) then
+        matches = false
+        break
+      end
+    end
+  end
+  if not matches then return fallback("Jump mark expired; cleared entire jumplist") end
+  if #list <= #base then
+    vim.notify("No jumps to clear after mark", vim.log.levels.INFO, { title = "Jumplist" })
+    return
+  end
+
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  local target_buf = vim.api.nvim_get_current_buf()
+  local target_pos = { cursor[1], cursor[2] }
+  local steps = idx - (#base - 1)
+  if steps < 0 then return fallback("Jump mark is ahead of current position; cleared entire jumplist") end
+
+  local ctrl_o = vim.api.nvim_replace_termcodes("<C-o>", true, false, true)
+  local ok, err = pcall(function()
+    for _ = 1, steps do
+      vim.cmd("silent noautocmd normal! " .. ctrl_o)
+    end
+    if target_buf == vim.api.nvim_get_current_buf() then
+      vim.cmd("silent noautocmd normal! " .. target_pos[1] .. "G")
+    else
+      vim.cmd("silent noautocmd buffer " .. target_buf)
+    end
+    vim.api.nvim_win_set_cursor(win, target_pos)
+  end)
+  if not ok then return fallback("Failed to truncate jumplist: " .. tostring(err)) end
+
+  local final_list = vim.fn.getjumplist(win)[1]
+  local ok_final = #final_list == #base
+  if ok_final then
+    for i = 1, #base do
+      if not jump_entry_eq(final_list[i], base[i]) then
+        ok_final = false
+        break
+      end
+    end
+  end
+  if not ok_final then return fallback("Jumplist changed unexpectedly; cleared entire jumplist") end
+  vim.notify("Cleared jumps after mark", vim.log.levels.INFO, { title = "Jumplist" })
+end
+
 local function changelist_picker()
   require("snacks").picker.pick {
     source = "changelist",
@@ -300,8 +401,15 @@ return {
             function() require("snacks").picker.jumps() end,
             desc = "Search jumplist",
           },
-          ["<Leader>jc"] = { "<Cmd>clearjumps<CR>", desc = "Clear jumplist" },
-          ["<Leader>jm"] = { "m'", desc = "Add current position to jumplist" },
+          ["<Leader>jc"] = {
+            function() clear_jumplist_after_mark() end,
+            desc = "Clear jumps after mark (or all)",
+          },
+          ["<Leader>jC"] = { "<Cmd>clearjumps<CR>", desc = "Clear entire jumplist" },
+          ["<Leader>jm"] = {
+            function() mark_jumplist() end,
+            desc = "Mark jumplist checkpoint",
+          },
           ["<Leader>jr"] = { "''", desc = "Return to position before last jump" },
           ["<Leader>xm"] = {
             function() multicursor_to_quickfix() end,
