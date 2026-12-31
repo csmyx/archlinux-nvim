@@ -34,7 +34,11 @@ return {
       bigfile = { enabled = true },
       dashboard = { enabled = true },
       explorer = { enabled = false },
-      indent = { enabled = true },
+      indent = {
+        enabled = true,
+        indent = { only_current = true },
+        scope = { only_current = true },
+      },
       input = { enabled = true },
       picker = {
         enabled = true,
