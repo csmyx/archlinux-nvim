@@ -296,6 +296,10 @@ return {
             function() require("snacks").picker.jumps() end,
             desc = "Search jumplist",
           },
+          ["<Leader>jl"] = {
+            function() require("snacks").picker.jumps() end,
+            desc = "Search jumplist",
+          },
           ["<Leader>jc"] = { "<Cmd>clearjumps<CR>", desc = "Clear jumplist" },
           ["<Leader>jm"] = { "m'", desc = "Add current position to jumplist" },
           ["<Leader>jr"] = { "''", desc = "Return to position before last jump" },
