@@ -288,6 +288,17 @@ return {
             function() changelist_picker() end,
             desc = "Find change list",
           },
+          -- jumplist：后退/前进、选择、清空、标记当前位置、返回上一跳点
+          ["<Leader>j"] = { desc = "Jumplist" },
+          ["<Leader>jo"] = { "<C-o>", desc = "Jump back (older)" },
+          ["<Leader>ji"] = { "<C-i>", desc = "Jump forward (newer)" },
+          ["<Leader>jp"] = {
+            function() require("snacks").picker.jumps() end,
+            desc = "Search jumplist",
+          },
+          ["<Leader>jc"] = { "<Cmd>clearjumps<CR>", desc = "Clear jumplist" },
+          ["<Leader>jm"] = { "m'", desc = "Add current position to jumplist" },
+          ["<Leader>jr"] = { "''", desc = "Return to position before last jump" },
           ["<Leader>xm"] = {
             function() multicursor_to_quickfix() end,
             desc = "Multicursor positions to quickfix",
