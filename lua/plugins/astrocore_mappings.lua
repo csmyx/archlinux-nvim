@@ -290,6 +290,8 @@ return {
           ["<C-y>"] = { "3<C-y>", desc = "Scroll down 3 lines" },
           ["zl"] = { "3zl", desc = "Scroll right 3 columns" },
           ["zh"] = { "3zh", desc = "Scroll left 3 columns" },
+          ["<C-S-L>"] = { "3zl", desc = "Scroll right 3 columns" },
+          ["<C-S-H>"] = { "3zh", desc = "Scroll left 3 columns" },
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
@@ -394,6 +396,8 @@ return {
           ["<C-y>"] = { "3<C-y>", desc = "Scroll down 3 lines" },
           ["zl"] = { "3zl", desc = "Scroll right 3 columns" },
           ["zh"] = { "3zh", desc = "Scroll left 3 columns" },
+          ["<C-S-L>"] = { "3zl", desc = "Scroll right 3 columns" },
+          ["<C-S-H>"] = { "3zh", desc = "Scroll left 3 columns" },
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
