@@ -232,6 +232,34 @@ local function jump_chunk(dir)
   end
 end
 
+local function changelist_picker()
+  require("snacks").picker.pick {
+    source = "changelist",
+    title = "Change list",
+    format = "file",
+    main = { current = true },
+    finder = function()
+      local buf = vim.api.nvim_get_current_buf()
+      local file = vim.api.nvim_buf_get_name(buf)
+      local changes = vim.fn.getchangelist(buf)[1] or {}
+      local items = {}
+      for i = #changes, 1, -1 do
+        local change = changes[i]
+        local line = vim.api.nvim_buf_get_lines(buf, change.lnum - 1, change.lnum, false)[1]
+        items[#items + 1] = {
+          label = tostring(i),
+          buf = buf,
+          file = file,
+          line = line,
+          text = table.concat({ tostring(i), file, line or "" }, " "),
+          pos = { change.lnum, change.col },
+        }
+      end
+      return items
+    end,
+  }
+end
+
 return {
   {
     "AstroNvim/astrocore",
@@ -255,6 +283,10 @@ return {
           ["<Leader>fj"] = {
             function() require("snacks").picker.jumps() end,
             desc = "Search jumplist",
+          },
+          ["<Leader>fe"] = {
+            function() changelist_picker() end,
+            desc = "Find change list",
           },
           ["<Leader>xm"] = {
             function() multicursor_to_quickfix() end,
