@@ -275,14 +275,36 @@ local function mark_jumplist()
     }
   end
   local cursor = vim.api.nvim_win_get_cursor(win)
-  base[#base + 1] = {
+  local mark = {
     bufnr = vim.api.nvim_get_current_buf(),
     lnum = cursor[1],
     col = cursor[2],
   }
-  jump_marks[win] = { base = base }
+  base[#base + 1] = mark
+  jump_marks[win] = { base = base, mark = mark }
   vim.cmd "normal! m'"
   vim.notify("Jumplist mark set", vim.log.levels.INFO, { title = "Jumplist" })
+end
+
+local function drop_forward_jumps()
+  if not vim.o.jumpoptions:find("stack", 1, true) then
+    vim.notify(
+      "Dropping forward jumps requires jumpoptions to include 'stack'",
+      vim.log.levels.WARN,
+      { title = "Jumplist" }
+    )
+    return
+  end
+  local win = vim.api.nvim_get_current_win()
+  jump_marks[win] = nil
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  local ok, err = pcall(function()
+    vim.cmd("silent noautocmd normal! " .. cursor[1] .. "G")
+    vim.api.nvim_win_set_cursor(win, cursor)
+  end)
+  if not ok then
+    vim.notify("Failed to drop forward jumps: " .. tostring(err), vim.log.levels.ERROR, { title = "Jumplist" })
+  end
 end
 
 local function clear_jumplist_after_mark()
@@ -356,6 +378,70 @@ local function clear_jumplist_after_mark()
   vim.notify("Cleared jumps after mark", vim.log.levels.INFO, { title = "Jumplist" })
 end
 
+local function jumps_item(entry, label)
+  local buf = entry.bufnr
+  if buf and not vim.api.nvim_buf_is_valid(buf) then buf = nil end
+  local file = entry.filename or (buf and vim.api.nvim_buf_get_name(buf)) or ""
+  if not buf and file == "" then return nil end
+  local line
+  if buf and vim.api.nvim_buf_is_loaded(buf) then
+    line = vim.api.nvim_buf_get_lines(buf, entry.lnum - 1, entry.lnum, false)[1]
+  end
+  return {
+    label = label,
+    buf = buf,
+    file = file,
+    line = line,
+    text = table.concat({ label, file, line or "" }, " "),
+    pos = entry.lnum and entry.lnum > 0 and { entry.lnum, entry.col or 0 } or nil,
+  }
+end
+
+local function jumplist_label(num, is_current, is_mark)
+  local markers = ""
+  if is_current then markers = markers .. "●" end
+  if is_mark then markers = markers .. "◆" end
+  if markers == "" then return ("%2d"):format(num) end
+  return markers .. " " .. ("%2d"):format(num)
+end
+
+local function jumplist_picker()
+  require("snacks").picker.pick {
+    source = "jumplist",
+    title = "Jumplist  ● current  ◆ mark",
+    format = "file",
+    main = { current = true },
+    finder = function()
+      local win = vim.api.nvim_get_current_win()
+      local jumps = vim.fn.getjumplist(win)
+      local list, idx = jumps[1], jumps[2]
+      local mark = jump_marks[win] and jump_marks[win].mark
+      local items = {}
+
+      if idx >= #list then
+        local cursor = vim.api.nvim_win_get_cursor(win)
+        local current = {
+          bufnr = vim.api.nvim_get_current_buf(),
+          lnum = cursor[1],
+          col = cursor[2],
+        }
+        local is_mark = mark ~= nil and jump_entry_eq(current, mark)
+        local item = jumps_item(current, jumplist_label(0, true, is_mark))
+        if item then items[#items + 1] = item end
+      end
+
+      for i = #list, 1, -1 do
+        local entry = list[i]
+        local is_current = idx < #list and i == idx + 1
+        local is_mark = mark ~= nil and jump_entry_eq(entry, mark)
+        local item = jumps_item(entry, jumplist_label(#list - i + 1, is_current, is_mark))
+        if item then items[#items + 1] = item end
+      end
+      return items
+    end,
+  }
+end
+
 local function changelist_picker()
   require("snacks").picker.pick {
     source = "changelist",
@@ -405,7 +491,7 @@ return {
             desc = "Search in current file (quickfix)",
           },
           ["<Leader>fj"] = {
-            function() require("snacks").picker.jumps() end,
+            function() jumplist_picker() end,
             desc = "Search jumplist",
           },
           ["<Leader>fe"] = {
@@ -417,16 +503,20 @@ return {
           ["<Leader>jo"] = { "<C-o>", desc = "Jump back (older)" },
           ["<Leader>ji"] = { "<C-i>", desc = "Jump forward (newer)" },
           ["<Leader>jp"] = {
-            function() require("snacks").picker.jumps() end,
+            function() jumplist_picker() end,
             desc = "Search jumplist",
           },
           ["<Leader>jl"] = {
-            function() require("snacks").picker.jumps() end,
+            function() jumplist_picker() end,
             desc = "Search jumplist",
           },
           ["<Leader>jc"] = {
             function() clear_jumplist_after_mark() end,
             desc = "Clear jumps after mark (or all)",
+          },
+          ["<Leader>jd"] = {
+            function() drop_forward_jumps() end,
+            desc = "Drop forward jumps (pop to current)",
           },
           ["<Leader>jC"] = { "<Cmd>clearjumps<CR>", desc = "Clear entire jumplist" },
           ["<Leader>jm"] = {
