@@ -232,6 +232,29 @@ local function jump_chunk(dir)
   end
 end
 
+if vim.g.jump_quiet == nil then vim.g.jump_quiet = true end
+
+local function jump_quiet_motion(key)
+  return function()
+    local count = vim.v.count
+    local motion = (count > 0 and tostring(count) or "") .. key
+    if vim.g.jump_quiet then
+      vim.cmd("keepjumps normal! " .. motion)
+    else
+      vim.cmd("normal! " .. motion)
+    end
+  end
+end
+
+local function toggle_jump_quiet()
+  vim.g.jump_quiet = not vim.g.jump_quiet
+  vim.notify(
+    "Jumplist quiet mode: " .. (vim.g.jump_quiet and "ON" or "OFF"),
+    vim.log.levels.INFO,
+    { title = "Jumplist" }
+  )
+end
+
 local jump_marks = {}
 
 local function jump_entry_eq(a, b)
@@ -411,6 +434,20 @@ return {
             desc = "Mark jumplist checkpoint",
           },
           ["<Leader>jr"] = { "''", desc = "Return to position before last jump" },
+          ["<Leader>jt"] = {
+            function() toggle_jump_quiet() end,
+            desc = "Toggle jumplist quiet mode",
+          },
+          -- quiet mode (默认开启)：以下高频噪声键不写入 jumplist
+          ["n"] = { jump_quiet_motion "n", desc = "Next search match" },
+          ["N"] = { jump_quiet_motion "N", desc = "Previous search match" },
+          ["*"] = { jump_quiet_motion "*", desc = "Search word under cursor" },
+          ["#"] = { jump_quiet_motion "#", desc = "Search word under cursor backward" },
+          ["gg"] = { jump_quiet_motion "gg", desc = "Go to first line" },
+          ["G"] = { jump_quiet_motion "G", desc = "Go to last line" },
+          ["H"] = { jump_quiet_motion "H", desc = "Go to top of screen" },
+          ["M"] = { jump_quiet_motion "M", desc = "Go to middle of screen" },
+          ["L"] = { jump_quiet_motion "L", desc = "Go to bottom of screen" },
           ["<Leader>xm"] = {
             function() multicursor_to_quickfix() end,
             desc = "Multicursor positions to quickfix",
