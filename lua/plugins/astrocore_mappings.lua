@@ -288,6 +288,8 @@ return {
           ["gm"] = { "%", desc = "Jump to matching bracket" },
           ["<C-e>"] = { "3<C-e>", desc = "Scroll up 3 lines" },
           ["<C-y>"] = { "3<C-y>", desc = "Scroll down 3 lines" },
+          ["zl"] = { "3zl", desc = "Scroll right 3 columns" },
+          ["zh"] = { "3zh", desc = "Scroll left 3 columns" },
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
@@ -390,6 +392,8 @@ return {
           ["gm"] = { "%", desc = "Jump to matching bracket" },
           ["<C-e>"] = { "3<C-e>", desc = "Scroll up 3 lines" },
           ["<C-y>"] = { "3<C-y>", desc = "Scroll down 3 lines" },
+          ["zl"] = { "3zl", desc = "Scroll right 3 columns" },
+          ["zh"] = { "3zh", desc = "Scroll left 3 columns" },
           ["<A-l>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["<A-h>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
