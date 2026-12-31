@@ -126,6 +126,30 @@ local function quickfix_jump(dir)
   vim.cmd("cc" .. (((qf.idx or 0) + dir * vim.v.count1 - 1) % qf.size + 1))
 end
 
+local function multicursor_to_quickfix()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local ns = vim.api.nvim_create_namespace "nvim.multicursor"
+  local marks = vim.api.nvim_buf_get_extmarks(bufnr, ns, 0, -1, {})
+  if #marks == 0 then
+    vim.notify("No multicursor positions", vim.log.levels.WARN, { title = "Quickfix" })
+    return
+  end
+  local items = {}
+  for _, mark in ipairs(marks) do
+    local lnum = mark[2] + 1
+    items[#items + 1] = {
+      bufnr = bufnr,
+      lnum = lnum,
+      col = mark[3] + 1,
+      text = vim.api.nvim_buf_get_lines(bufnr, lnum - 1, lnum, false)[1],
+    }
+  end
+  local win = vim.api.nvim_get_current_win()
+  vim.fn.setqflist({}, " ", { title = "Multicursor positions", items = items })
+  vim.cmd "botright copen"
+  if vim.api.nvim_win_is_valid(win) then vim.api.nvim_set_current_win(win) end
+end
+
 -- 查找本机 Chrome 可执行文件：WSL 下 vim.ui.open 会退回 explorer.exe，把 URL 当文件路径打开
 local function chrome_cmd()
   local candidates
@@ -228,6 +252,10 @@ return {
             function() require("current_file_search").run() end,
             desc = "Search in current file (quickfix)",
           },
+          ["<Leader>xm"] = {
+            function() multicursor_to_quickfix() end,
+            desc = "Multicursor positions to quickfix",
+          },
           -- 跳到库文件后，以该文件目录为根重新打开目录树（临时浏览库代码）
           ["<Leader>E"] = {
             "<Cmd>Neotree reveal_force_cwd<CR>",
@@ -266,12 +294,12 @@ return {
           ["]b"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["[b"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
 
-          -- Lowercase c always jumps chunks (Git hunks in normal buffers, diff hunks
-          -- in diff views); uppercase C always jumps multicursors.
-          ["]c"] = { function() jump_chunk(1) end, desc = "Next chunk" },
-          ["[c"] = { function() jump_chunk(-1) end, desc = "Previous chunk" },
-          ["]C"] = { "]C", desc = "Next multicursor" },
-          ["[C"] = { "[C", desc = "Previous multicursor" },
+          -- Lowercase c always jumps multicursors; uppercase C always jumps chunks
+          -- (Git hunks in normal buffers, diff hunks in diff views).
+          ["]c"] = { "]C", desc = "Next multicursor" },
+          ["[c"] = { "[C", desc = "Previous multicursor" },
+          ["]C"] = { function() jump_chunk(1) end, desc = "Next chunk" },
+          ["[C"] = { function() jump_chunk(-1) end, desc = "Previous chunk" },
 
           -- mappings seen under group name "Buffer"
           ["<Leader>bd"] = {

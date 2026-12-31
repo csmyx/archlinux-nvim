@@ -7,8 +7,8 @@ return {
     },
     keymaps = {
       view = {
-        next_hunk = "]c",
-        prev_hunk = "[c",
+        next_hunk = "]C",
+        prev_hunk = "[C",
       },
     },
   },
