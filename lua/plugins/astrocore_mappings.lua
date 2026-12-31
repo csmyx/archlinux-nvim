@@ -252,6 +252,10 @@ return {
             function() require("current_file_search").run() end,
             desc = "Search in current file (quickfix)",
           },
+          ["<Leader>fj"] = {
+            function() require("snacks").picker.jumps() end,
+            desc = "Search jumplist",
+          },
           ["<Leader>xm"] = {
             function() multicursor_to_quickfix() end,
             desc = "Multicursor positions to quickfix",
