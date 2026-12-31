@@ -46,6 +46,7 @@ return {
         signcolumn = "yes", -- sets vim.opt.signcolumn to yes
         -- wrap = true, -- sets vim.opt.wrap
         clipboard = "unnamedplus",
+        jumpoptions = "stack", -- discard forward jump entries when jumping from history
         showtabline = 0, -- never show the buffer tabline by default
         -- scrolloff = 5,
       },
