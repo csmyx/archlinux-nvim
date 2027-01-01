@@ -707,10 +707,17 @@ return {
           ["<A-q>"] = { "<C-w>o", desc = "Close all other windows" },
           -- URL 用 Chrome 打开，其他路径仍交给系统默认处理器
           ["gx"] = { function() open_gx_normal() end, desc = "Open URL in Chrome or path with system handler" },
-          -- Alt+m/M same as vim builtin ]}/[{ brace block jump
+          -- Alt+m/M 在 AST 容器节点（块/函数/类/结构体）间逐层向外/向内跳转，
+          -- 无 tree-sitter parser 时回退到 vim 内置 ]}/[{ 括号跳转
           -- NOTE: never map <C-m>: it is the same keycode as <CR> (Enter)
-          ["<A-m>"] = { "]}", desc = "Next unmatched brace" },
-          ["<A-M>"] = { "[{", desc = "Previous unmatched brace" },
+          ["<A-m>"] = {
+            function() require("container_jump").outward() end,
+            desc = "Jump to enclosing container start",
+          },
+          ["<A-M>"] = {
+            function() require("container_jump").inward() end,
+            desc = "Jump inward (previous container position)",
+          },
         },
         v = {
           ["gh"] = { "^", desc = "go to head of line" },
