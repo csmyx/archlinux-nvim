@@ -10,6 +10,8 @@ return {
       ---@param opts AstroCoreOpts
       opts = function(_, opts)
         local maps = opts.mappings.n
+        maps["<Leader>-"] = false
+        opts.mappings.v["<Leader>-"] = false
         maps["<Leader>Yc"] = false
         maps["<Leader>Yt"] = false
         maps["<Leader>y"] = { desc = "Yazi" }
