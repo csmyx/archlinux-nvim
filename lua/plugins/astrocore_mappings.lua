@@ -234,15 +234,18 @@ end
 
 if vim.g.jump_quiet == nil then vim.g.jump_quiet = true end
 
+local function show_vim_error(err)
+  local msg = tostring(err):match "(E%d+:[^\n]*)" or tostring(err)
+  vim.api.nvim_echo({ { msg, "ErrorMsg" } }, true, {})
+end
+
 local function jump_quiet_motion(key)
   return function()
     local count = vim.v.count
     local motion = (count > 0 and tostring(count) or "") .. key
-    if vim.g.jump_quiet then
-      vim.cmd("keepjumps normal! " .. motion)
-    else
-      vim.cmd("normal! " .. motion)
-    end
+    local cmd = (vim.g.jump_quiet and "keepjumps normal! " or "normal! ") .. motion
+    local ok, err = pcall(vim.cmd, cmd)
+    if not ok then show_vim_error(err) end
   end
 end
 
