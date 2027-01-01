@@ -554,15 +554,34 @@ local function jumplist_picker()
   }
 end
 
+local ts_sibling_targets = {
+  next = true,
+  prev = true,
+  extend_next = true,
+  extend_prev = true,
+}
+
 local function ts_selection_step(target)
   local count = vim.v.count1
+  local parser = vim.treesitter.get_parser(nil, nil, { error = false })
   local mode = vim.fn.mode()
   local in_visual = mode == "v" or mode == "V" or mode == "\22"
+
+  if ts_sibling_targets[target] then
+    if not parser then return end
+    if not in_visual then
+      vim.cmd "normal! v"
+      vim.treesitter.select "parent"
+    end
+    vim.treesitter.select(target, count)
+    return
+  end
+
   if not in_visual then
     if target == "child" then return end
     vim.cmd "normal! v"
   end
-  if vim.treesitter.get_parser(nil, nil, { error = false }) then
+  if parser then
     vim.treesitter.select(target, count)
   elseif target == "parent" then
     vim.lsp.buf.selection_range(count)
@@ -840,6 +859,23 @@ return {
             function() ts_selection_step "parent" end,
             desc = "Expand selection to parent node",
           },
+          -- Alt+j/k 在兄弟节点间切换选区，Alt+J/K 把兄弟节点纳入选区
+          ["<A-j>"] = {
+            function() ts_selection_step "next" end,
+            desc = "Select next sibling node",
+          },
+          ["<A-k>"] = {
+            function() ts_selection_step "prev" end,
+            desc = "Select previous sibling node",
+          },
+          ["<A-J>"] = {
+            function() ts_selection_step "extend_next" end,
+            desc = "Extend selection to next sibling node",
+          },
+          ["<A-K>"] = {
+            function() ts_selection_step "extend_prev" end,
+            desc = "Extend selection to previous sibling node",
+          },
         },
         v = {
           ["gh"] = { "^", desc = "go to head of line" },
@@ -880,6 +916,22 @@ return {
           ["<A-i>"] = {
             function() ts_selection_step "child" end,
             desc = "Shrink selection to child node",
+          },
+          ["<A-j>"] = {
+            function() ts_selection_step "next" end,
+            desc = "Select next sibling node",
+          },
+          ["<A-k>"] = {
+            function() ts_selection_step "prev" end,
+            desc = "Select previous sibling node",
+          },
+          ["<A-J>"] = {
+            function() ts_selection_step "extend_next" end,
+            desc = "Extend selection to next sibling node",
+          },
+          ["<A-K>"] = {
+            function() ts_selection_step "extend_prev" end,
+            desc = "Extend selection to previous sibling node",
           },
         },
         i = {},
