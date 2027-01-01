@@ -318,7 +318,7 @@ local function reduce_to_mark()
   jump_marks[win] = nil
 
   local function jump_to_mark_pos(mark)
-    if not vim.api.nvim_buf_is_valid(mark.bufnr) then return false end
+    if not mark or not vim.api.nvim_buf_is_valid(mark.bufnr) then return false end
     if vim.api.nvim_win_get_buf(win) ~= mark.bufnr then
       vim.api.nvim_win_set_buf(win, mark.bufnr)
     end
@@ -329,9 +329,8 @@ local function reduce_to_mark()
 
   local function fallback(msg)
     vim.cmd "clearjumps"
-    local jumped = data and jump_to_mark_pos(data.mark) or false
+    if data then jump_to_mark_pos(data.mark) end
     vim.notify(msg, vim.log.levels.WARN, { title = "Jumplist" })
-    return jumped
   end
 
   if not data then return fallback("No jump mark; cleared entire jumplist") end
@@ -343,50 +342,78 @@ local function reduce_to_mark()
   local jumps = vim.fn.getjumplist(win)
   local list, idx = jumps[1], jumps[2]
   local base = data.base
+  local prefix = {}
+  for i = 1, #base - 1 do prefix[i] = base[i] end
+  local prefix_len = #prefix
 
-  local function prefix_matches(entries, prefix, count)
+  local function prefix_matches(entries, want, count)
     if #entries < count then return false end
     for i = 1, count do
-      if not jump_entry_eq(entries[i], prefix[i]) then return false end
+      if not jump_entry_eq(entries[i], want[i]) then return false end
     end
     return true
   end
 
-  -- mark 之后还没产生新跳转
-  if #list == #base - 1 and prefix_matches(list, base, #list) then
+  -- 1) mark 之后还没有新跳转：list 就是 mark 之前的记录
+  if #list == prefix_len and prefix_matches(list, prefix, prefix_len) then
     jump_to_mark_pos(mark)
     vim.notify("Reduced to mark (no jumps after mark)", vim.log.levels.INFO, { title = "Jumplist" })
     return
   end
 
-  if not prefix_matches(list, base, #base) then
-    return fallback("Jump mark expired; cleared entire jumplist")
+  local ctrl_o = vim.api.nvim_replace_termcodes("<C-o>", true, false, true)
+  local ok, err
+
+  -- 2) mark 已被记录进 jumplist（list 以 base = prefix + mark 开头）
+  if prefix_matches(list, base, #base) then
+    local target_idx = #base - 1
+    local steps = idx - target_idx
+    if steps < 0 then return fallback("Jump mark is ahead of current position; cleared entire jumplist") end
+    ok, err = pcall(function()
+      for _ = 1, steps do
+        vim.cmd("silent noautocmd normal! " .. ctrl_o)
+      end
+      if not jump_to_mark_pos(mark) then error "mark buffer is no longer valid" end
+      vim.cmd("silent noautocmd normal! " .. mark.lnum .. "G")
+      vim.api.nvim_win_set_cursor(win, { mark.lnum, mark.col })
+    end)
+  else
+    -- 3) mark 之后先移动再跳转：mark 未作为 entry 出现，list 以 prefix 开头
+    if prefix_len == 0 then
+      vim.cmd "clearjumps"
+      jump_to_mark_pos(mark)
+      vim.notify("Reduced jumplist to mark", vim.log.levels.INFO, { title = "Jumplist" })
+      return
+    end
+    if not prefix_matches(list, prefix, prefix_len) then
+      return fallback("Jump mark expired; cleared entire jumplist")
+    end
+    local target_idx = prefix_len - 1
+    local steps = idx - target_idx
+    if steps < 0 then return fallback("Jump mark is ahead of current position; cleared entire jumplist") end
+    ok, err = pcall(function()
+      for _ = 1, steps do
+        vim.cmd("silent noautocmd normal! " .. ctrl_o)
+      end
+      if vim.api.nvim_get_current_buf() ~= mark.bufnr then
+        if not vim.api.nvim_buf_is_valid(mark.bufnr) then error "mark buffer is no longer valid" end
+        vim.cmd("silent noautocmd buffer " .. mark.bufnr)
+      else
+        vim.cmd("silent noautocmd normal! " .. mark.lnum .. "G")
+      end
+      vim.api.nvim_win_set_cursor(win, { mark.lnum, mark.col })
+    end)
   end
 
-  local target_idx = #base - 1
-  local steps = idx - target_idx
-  if steps < 0 then return fallback("Jump mark is ahead of current position; cleared entire jumplist") end
-
-  local ctrl_o = vim.api.nvim_replace_termcodes("<C-o>", true, false, true)
-  local ok, err = pcall(function()
-    for _ = 1, steps do
-      vim.cmd("silent noautocmd normal! " .. ctrl_o)
-    end
-    if not jump_to_mark_pos(mark) then error "mark buffer is no longer valid" end
-    vim.cmd("silent noautocmd normal! " .. mark.lnum .. "G")
-    vim.api.nvim_win_set_cursor(win, { mark.lnum, mark.col })
-  end)
   if not ok then return fallback("Failed to reduce jumplist: " .. tostring(err)) end
-
   local final_list = vim.fn.getjumplist(win)[1]
-  local expected = #base - 1
-  if #final_list ~= expected or not prefix_matches(final_list, base, expected) then
+  if #final_list ~= prefix_len or not prefix_matches(final_list, prefix, prefix_len) then
     return fallback("Jumplist changed unexpectedly; cleared entire jumplist")
   end
   vim.notify("Reduced jumplist to mark", vim.log.levels.INFO, { title = "Jumplist" })
 end
 
-local function jumps_item(entry, label)
+local function jumps_item(entry, label, target)
   local buf = entry.bufnr
   if buf and not vim.api.nvim_buf_is_valid(buf) then buf = nil end
   local file = entry.filename or (buf and vim.api.nvim_buf_get_name(buf)) or ""
@@ -402,6 +429,7 @@ local function jumps_item(entry, label)
     line = line,
     text = table.concat({ label, file, line or "" }, " "),
     pos = entry.lnum and entry.lnum > 0 and { entry.lnum, entry.col or 0 } or nil,
+    target = target,
   }
 end
 
@@ -409,8 +437,47 @@ local function jumplist_label(num, is_current, is_mark)
   local markers = ""
   if is_current then markers = markers .. "●" end
   if is_mark then markers = markers .. "◆" end
-  if markers == "" then return ("%2d"):format(num) end
-  return markers .. " " .. ("%2d"):format(num)
+  local text = type(num) == "number" and ("%2d"):format(num) or tostring(num)
+  if markers == "" then return text end
+  return markers .. " " .. text
+end
+
+local function jumplist_confirm(picker, item)
+  local win = picker.main
+  picker:close()
+  if not item or not item.target then return end
+  if not win or not vim.api.nvim_win_is_valid(win) then return end
+  vim.api.nvim_set_current_win(win)
+
+  local target = item.target
+  if target.kind == "mark" then
+    reduce_to_mark()
+    return
+  end
+  if target.kind == "current" then return end
+
+  local jumps = vim.fn.getjumplist(win)
+  local list, idx = jumps[1], jumps[2]
+  local target_idx = target.index
+  if target_idx < 0 or target_idx >= #list then return end
+  local diff = idx - target_idx
+  if diff == 0 then return end
+  local ok, err = pcall(function()
+    if diff > 0 then
+      local ctrl_o = vim.api.nvim_replace_termcodes("<C-o>", true, false, true)
+      for _ = 1, diff do
+        vim.cmd("silent noautocmd normal! " .. ctrl_o)
+      end
+    else
+      local ctrl_i = vim.api.nvim_replace_termcodes("<C-i>", true, false, true)
+      for _ = 1, -diff do
+        vim.api.nvim_feedkeys(ctrl_i, "nx", false)
+      end
+    end
+  end)
+  if not ok then
+    vim.notify("Failed to move in jumplist: " .. tostring(err), vim.log.levels.ERROR, { title = "Jumplist" })
+  end
 end
 
 local function jumplist_picker()
@@ -419,32 +486,66 @@ local function jumplist_picker()
     title = "Jumplist  ● current  ◆ mark",
     format = "file",
     main = { current = true },
+    confirm = jumplist_confirm,
     finder = function()
       local win = vim.api.nvim_get_current_win()
       local jumps = vim.fn.getjumplist(win)
       local list, idx = jumps[1], jumps[2]
-      local mark = jump_marks[win] and jump_marks[win].mark
+      local data = jump_marks[win]
+      local mark = data and data.mark
+      local prefix_len = data and (#data.base - 1) or nil
       local items = {}
+      local current_entry
 
       if idx >= #list then
         local cursor = vim.api.nvim_win_get_cursor(win)
-        local current = {
+        current_entry = {
           bufnr = vim.api.nvim_get_current_buf(),
           lnum = cursor[1],
           col = cursor[2],
         }
-        local is_mark = mark ~= nil and jump_entry_eq(current, mark)
-        local item = jumps_item(current, jumplist_label(0, true, is_mark))
+        local is_mark = mark ~= nil and jump_entry_eq(current_entry, mark)
+        local item = jumps_item(current_entry, jumplist_label(0, true, is_mark), { kind = "current" })
         if item then items[#items + 1] = item end
       end
 
+      local mark_in_list = false
+      if mark then
+        if idx >= #list and current_entry and jump_entry_eq(current_entry, mark) then
+          mark_in_list = true
+        else
+          for i = 1, #list do
+            if jump_entry_eq(list[i], mark) then
+              mark_in_list = true
+              break
+            end
+          end
+        end
+      end
+
+      local mark_inserted = false
+      local function add_mark_item()
+        if mark_inserted or not mark then return end
+        local item = jumps_item(mark, jumplist_label("M", false, true), { kind = "mark" })
+        if item then items[#items + 1] = item end
+        mark_inserted = true
+      end
+
       for i = #list, 1, -1 do
+        if mark and not mark_in_list and prefix_len and i == prefix_len and not mark_inserted then
+          add_mark_item()
+        end
         local entry = list[i]
         local is_current = idx < #list and i == idx + 1
         local is_mark = mark ~= nil and jump_entry_eq(entry, mark)
-        local item = jumps_item(entry, jumplist_label(#list - i + 1, is_current, is_mark))
+        local item = jumps_item(
+          entry,
+          jumplist_label(#list - i + 1, is_current, is_mark),
+          { kind = "entry", index = i - 1 }
+        )
         if item then items[#items + 1] = item end
       end
+      if mark and not mark_in_list and not mark_inserted then add_mark_item() end
       return items
     end,
   }
@@ -510,10 +611,6 @@ return {
           ["<Leader>j"] = { desc = "Jumplist" },
           ["<Leader>jo"] = { "<C-o>", desc = "Jump back (older)" },
           ["<Leader>ji"] = { "<C-i>", desc = "Jump forward (newer)" },
-          ["<Leader>jp"] = {
-            function() jumplist_picker() end,
-            desc = "Search jumplist",
-          },
           ["<Leader>jl"] = {
             function() jumplist_picker() end,
             desc = "Search jumplist",
