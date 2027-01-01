@@ -307,21 +307,35 @@ local function drop_forward_jumps()
   end
 end
 
-local function clear_jumplist_after_mark()
+local function clear_all_jumps()
+  jump_marks[vim.api.nvim_get_current_win()] = nil
+  vim.cmd "clearjumps"
+end
+
+local function reduce_to_mark()
   local win = vim.api.nvim_get_current_win()
   local data = jump_marks[win]
   jump_marks[win] = nil
 
-  local function fallback(msg)
-    vim.cmd "clearjumps"
-    vim.notify(msg, vim.log.levels.WARN, { title = "Jumplist" })
+  local function jump_to_mark_pos(mark)
+    if not vim.api.nvim_buf_is_valid(mark.bufnr) then return false end
+    if vim.api.nvim_win_get_buf(win) ~= mark.bufnr then
+      vim.api.nvim_win_set_buf(win, mark.bufnr)
+    end
+    if mark.lnum < 1 or mark.lnum > vim.api.nvim_buf_line_count(mark.bufnr) then return false end
+    vim.api.nvim_win_set_cursor(win, { mark.lnum, mark.col })
+    return true
   end
 
-  if not data then
+  local function fallback(msg)
     vim.cmd "clearjumps"
-    vim.notify("Cleared jumplist", vim.log.levels.INFO, { title = "Jumplist" })
-    return
+    local jumped = data and jump_to_mark_pos(data.mark) or false
+    vim.notify(msg, vim.log.levels.WARN, { title = "Jumplist" })
+    return jumped
   end
+
+  if not data then return fallback("No jump mark; cleared entire jumplist") end
+  local mark = data.mark
   if not vim.o.jumpoptions:find("stack", 1, true) then
     return fallback("jumpoptions must include 'stack'; cleared entire jumplist")
   end
@@ -329,25 +343,28 @@ local function clear_jumplist_after_mark()
   local jumps = vim.fn.getjumplist(win)
   local list, idx = jumps[1], jumps[2]
   local base = data.base
-  local matches = #list >= #base
-  if matches then
-    for i = 1, #base do
-      if not jump_entry_eq(list[i], base[i]) then
-        matches = false
-        break
-      end
+
+  local function prefix_matches(entries, prefix, count)
+    if #entries < count then return false end
+    for i = 1, count do
+      if not jump_entry_eq(entries[i], prefix[i]) then return false end
     end
+    return true
   end
-  if not matches then return fallback("Jump mark expired; cleared entire jumplist") end
-  if #list <= #base then
-    vim.notify("No jumps to clear after mark", vim.log.levels.INFO, { title = "Jumplist" })
+
+  -- mark 之后还没产生新跳转
+  if #list == #base - 1 and prefix_matches(list, base, #list) then
+    jump_to_mark_pos(mark)
+    vim.notify("Reduced to mark (no jumps after mark)", vim.log.levels.INFO, { title = "Jumplist" })
     return
   end
 
-  local cursor = vim.api.nvim_win_get_cursor(win)
-  local target_buf = vim.api.nvim_get_current_buf()
-  local target_pos = { cursor[1], cursor[2] }
-  local steps = idx - (#base - 1)
+  if not prefix_matches(list, base, #base) then
+    return fallback("Jump mark expired; cleared entire jumplist")
+  end
+
+  local target_idx = #base - 1
+  local steps = idx - target_idx
   if steps < 0 then return fallback("Jump mark is ahead of current position; cleared entire jumplist") end
 
   local ctrl_o = vim.api.nvim_replace_termcodes("<C-o>", true, false, true)
@@ -355,27 +372,18 @@ local function clear_jumplist_after_mark()
     for _ = 1, steps do
       vim.cmd("silent noautocmd normal! " .. ctrl_o)
     end
-    if target_buf == vim.api.nvim_get_current_buf() then
-      vim.cmd("silent noautocmd normal! " .. target_pos[1] .. "G")
-    else
-      vim.cmd("silent noautocmd buffer " .. target_buf)
-    end
-    vim.api.nvim_win_set_cursor(win, target_pos)
+    if not jump_to_mark_pos(mark) then error "mark buffer is no longer valid" end
+    vim.cmd("silent noautocmd normal! " .. mark.lnum .. "G")
+    vim.api.nvim_win_set_cursor(win, { mark.lnum, mark.col })
   end)
-  if not ok then return fallback("Failed to truncate jumplist: " .. tostring(err)) end
+  if not ok then return fallback("Failed to reduce jumplist: " .. tostring(err)) end
 
   local final_list = vim.fn.getjumplist(win)[1]
-  local ok_final = #final_list == #base
-  if ok_final then
-    for i = 1, #base do
-      if not jump_entry_eq(final_list[i], base[i]) then
-        ok_final = false
-        break
-      end
-    end
+  local expected = #base - 1
+  if #final_list ~= expected or not prefix_matches(final_list, base, expected) then
+    return fallback("Jumplist changed unexpectedly; cleared entire jumplist")
   end
-  if not ok_final then return fallback("Jumplist changed unexpectedly; cleared entire jumplist") end
-  vim.notify("Cleared jumps after mark", vim.log.levels.INFO, { title = "Jumplist" })
+  vim.notify("Reduced jumplist to mark", vim.log.levels.INFO, { title = "Jumplist" })
 end
 
 local function jumps_item(entry, label)
@@ -498,7 +506,7 @@ return {
             function() changelist_picker() end,
             desc = "Find change list",
           },
-          -- jumplist：后退/前进、选择、清空、标记当前位置、返回上一跳点
+          -- jumplist：后退/前进、选择、清空、标记当前位置、reduce 到 mark
           ["<Leader>j"] = { desc = "Jumplist" },
           ["<Leader>jo"] = { "<C-o>", desc = "Jump back (older)" },
           ["<Leader>ji"] = { "<C-i>", desc = "Jump forward (newer)" },
@@ -511,19 +519,21 @@ return {
             desc = "Search jumplist",
           },
           ["<Leader>jc"] = {
-            function() clear_jumplist_after_mark() end,
-            desc = "Clear jumps after mark (or all)",
+            function() clear_all_jumps() end,
+            desc = "Clear entire jumplist",
           },
           ["<Leader>jd"] = {
             function() drop_forward_jumps() end,
             desc = "Drop forward jumps (pop to current)",
           },
-          ["<Leader>jC"] = { "<Cmd>clearjumps<CR>", desc = "Clear entire jumplist" },
           ["<Leader>jm"] = {
             function() mark_jumplist() end,
             desc = "Mark jumplist checkpoint",
           },
-          ["<Leader>jr"] = { "''", desc = "Return to position before last jump" },
+          ["<Leader>jr"] = {
+            function() reduce_to_mark() end,
+            desc = "Reduce jumplist to mark and jump",
+          },
           ["<Leader>jt"] = {
             function() toggle_jump_quiet() end,
             desc = "Toggle jumplist quiet mode",
