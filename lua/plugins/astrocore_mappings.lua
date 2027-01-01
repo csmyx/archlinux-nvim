@@ -646,29 +646,29 @@ return {
             function() changelist_picker() end,
             desc = "Find change list",
           },
-          -- jumplist：后退/前进、选择、清空、标记当前位置、reduce 到 mark
+          -- jumplist：o=older, i=newer, l=list, c=clear, r=reduce/drop forward, m=mark, M=reduce to mark
           ["<Leader>j"] = { desc = "Jumplist" },
-          ["<Leader>jo"] = { "<C-o>", desc = "Jump back (older)" },
-          ["<Leader>ji"] = { "<C-i>", desc = "Jump forward (newer)" },
+          ["<Leader>jo"] = { "<C-o>", desc = "Jump to Older history" },
+          ["<Leader>ji"] = { "<C-i>", desc = "Jump to newer history" },
           ["<Leader>jl"] = {
             function() jumplist_picker() end,
-            desc = "Search jumplist",
+            desc = "List jumplist",
           },
           ["<Leader>jc"] = {
             function() clear_all_jumps() end,
             desc = "Clear entire jumplist",
           },
-          ["<Leader>jd"] = {
+          ["<Leader>jr"] = {
             function() drop_forward_jumps() end,
-            desc = "Drop forward jumps (pop to current)",
+            desc = "Reduce jumplist to current checkpoint",
           },
           ["<Leader>jm"] = {
             function() mark_jumplist() end,
             desc = "Mark jumplist checkpoint",
           },
-          ["<Leader>jr"] = {
+          ["<Leader>jM"] = {
             function() reduce_to_mark() end,
-            desc = "Reduce jumplist to mark and jump",
+            desc = "Reduce jumplist to Mark checkpoint",
           },
           ["<Leader>jt"] = {
             function() toggle_jump_quiet() end,
