@@ -907,7 +907,7 @@ return {
           -- 选区替换：vim 进入命令行时会自动补上 '<,'> 范围，只需输入 s/a/b/g
           ["<Leader>r"] = { ":s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
           -- grug-far 在选中行范围内查找关键词（选中文本不作为关键词，范围限定为选区行区间）
-          ["<Leader>s"] = { ":GrugFarWithin<CR>", desc = "Search/Replace in selection range (ripgrep)" },
+          ["<Leader>s"] = { ":GrugFarWithin<CR>", desc = "ripgrep in selection range" },
           -- 视觉模式同样禁用 K（keyword lookup），见上方 v 模式的 K / <Leader>kh
           -- 选区 gx 同样 URL 用 Chrome 打开
           ["gx"] = { function() open_gx_visual() end, desc = "Open selected URL in Chrome or path with system handler" },
