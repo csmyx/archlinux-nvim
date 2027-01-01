@@ -691,7 +691,7 @@ return {
           -- 跳到库文件后，以该文件目录为根重新打开目录树（临时浏览库代码）
           ["<Leader>E"] = {
             "<Cmd>Neotree reveal_force_cwd<CR>",
-            desc = "Reveal current file in explorer (force cwd)",
+            desc = "Reveal force cwd in explorer",
           },
 
           ["<Leader>k"] = { desc = "More Keymaps" },
@@ -898,9 +898,12 @@ return {
           ["<Leader>lo"] = { function() require("aerial").toggle() end, desc = "Symbols outline" },
           ["<Leader>o"] = false,
           ["K"] = { "<Nop>", desc = "disabled (was: keyword lookup/man)" },
+          ["<Leader>k"] = { desc = "More Keymaps" },
           ["<Leader>kh"] = { "K", desc = "Man help for selected text" },
+          ["<Leader>l"] = { desc = "Language Tools" },
         },
         x = {
+          ["<Leader>g"] = { desc = "Git" },
           -- 选区替换：vim 进入命令行时会自动补上 '<,'> 范围，只需输入 s/a/b/g
           ["<Leader>r"] = { ":s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
           -- grug-far 在选中行范围内查找关键词（选中文本不作为关键词，范围限定为选区行区间）
@@ -974,6 +977,7 @@ return {
     ---@param opts AstroCoreOpts
     opts = function(_, opts)
       -- AI（Minuet）相关映射：<Leader>a = AI
+      opts.mappings.n["<Leader>a"] = { desc = "AI" }
       opts.mappings.n["<Leader>aa"] = {
         function()
           require("minuet.virtualtext").action.toggle_auto_trigger()
