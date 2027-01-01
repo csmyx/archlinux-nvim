@@ -554,6 +554,23 @@ local function jumplist_picker()
   }
 end
 
+local function ts_selection_step(target)
+  local count = vim.v.count1
+  local mode = vim.fn.mode()
+  local in_visual = mode == "v" or mode == "V" or mode == "\22"
+  if not in_visual then
+    if target == "child" then return end
+    vim.cmd "normal! v"
+  end
+  if vim.treesitter.get_parser(nil, nil, { error = false }) then
+    vim.treesitter.select(target, count)
+  elseif target == "parent" then
+    vim.lsp.buf.selection_range(count)
+  elseif target == "child" then
+    vim.lsp.buf.selection_range(-count)
+  end
+end
+
 local function changelist_picker()
   require("snacks").picker.pick {
     source = "changelist",
@@ -818,6 +835,11 @@ return {
             function() require("container_jump").inward() end,
             desc = "Jump inward (previous container position)",
           },
+          -- Helix 风格 AST 选区扩展：Alt+o 向外扩一层
+          ["<A-o>"] = {
+            function() ts_selection_step "parent" end,
+            desc = "Expand selection to parent node",
+          },
         },
         v = {
           ["gh"] = { "^", desc = "go to head of line" },
@@ -850,6 +872,15 @@ return {
           -- 视觉模式同样禁用 K（keyword lookup），见上方 v 模式的 K / <Leader>kh
           -- 选区 gx 同样 URL 用 Chrome 打开
           ["gx"] = { function() open_gx_visual() end, desc = "Open selected URL in Chrome or path with system handler" },
+          -- Helix 风格 AST 选区扩展/收缩
+          ["<A-o>"] = {
+            function() ts_selection_step "parent" end,
+            desc = "Expand selection to parent node",
+          },
+          ["<A-i>"] = {
+            function() ts_selection_step "child" end,
+            desc = "Shrink selection to child node",
+          },
         },
         i = {},
         t = {
