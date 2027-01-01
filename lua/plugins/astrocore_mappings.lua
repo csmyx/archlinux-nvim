@@ -903,6 +903,14 @@ return {
           ["<Leader>l"] = { desc = "Language Tools" },
         },
         x = {
+          ["<C-n>"] = {
+            function() require("multicursor").add_next() end,
+            desc = "Add cursor at next matching occurrence",
+          },
+          ["<C-p>"] = {
+            function() require("multicursor").remove_last() end,
+            desc = "Remove last added matching cursor",
+          },
           ["<Leader>g"] = { desc = "Git" },
           -- 选区替换：vim 进入命令行时会自动补上 '<,'> 范围，只需输入 s/a/b/g
           ["<Leader>r"] = { ":s///gcI<Left><Left><Left><Left><Left>", desc = "vim replace pattern shortcut" },
