@@ -91,9 +91,9 @@ return {
       disable_default_keymap = true,
     },
     keys = {
-      { "<leader>ky", "<cmd>CopyLineContext<cr>", mode = { "n", "v" }, desc = "Copy selection/line context" },
+      { "<leader>kY", "<cmd>CopyLineContext<cr>", mode = { "n", "v" }, desc = "Copy selection/line context" },
       {
-        "<leader>kY",
+        "<leader>ky",
         function()
           local path = vim.fn.expand "%:p"
           if path == "" then

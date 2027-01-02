@@ -108,8 +108,8 @@ Quiet mode 默认关闭；开启后以下高频噪声键不会写入 jumplist：
 | Visual | `<Leader>s` | 在选中行范围内打开 GrugFar 搜索替换 |
 | Normal | `<Leader>W` | 保存但不触发自动格式化（单次） |
 | Normal / Visual | `gx` | 用 Chrome 打开 URL；其他路径交给系统默认处理器 |
-| Normal / Visual | `<Leader>ky` | 复制当前选区 / 当前行的上下文信息 |
-| Normal | `<Leader>kY` | 复制当前行的绝对路径与行号（`/abs/path:line`），可在 Neovim 中用 `gF` 跳转；支持 `"{register}` 前缀指定寄存器 |
+| Normal | `<Leader>ky` | 复制当前行的绝对路径与行号（`/abs/path:line`），可在 Neovim 中用 `gF` 跳转；支持 `"{register}` 前缀指定寄存器 |
+| Normal / Visual | `<Leader>kY` | 复制当前选区 / 当前行的上下文信息 |
 | Normal | `<Leader>E` | 在 Neo-tree 中显示当前文件，并以文件目录为临时 cwd |
 | Normal | `<Leader>yc` | 在 Neovim 当前工作目录打开 Yazi |
 | Normal | `<Leader>yt` | 恢复上一次 Yazi 会话 / 切换 Yazi |
