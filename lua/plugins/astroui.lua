@@ -27,6 +27,12 @@ return {
         LspReferenceText = { fg = "#1A1D23", bg = "#D09214" },
         LspReferenceWrite = { fg = "#1A1D23", bg = "#D09214" },
       },
+      -- Dracula 默认 StatusLine 使用 selection (#44475A)，相对正文背景 (#282A36)
+      -- 过亮；改用同主题 menu 色 (#21222C)，略深于正文，保留层次又不抢注意力。
+      -- 如需与正文完全一致，把 bg 改成 "#282A36"。
+      dracula = {
+        StatusLine = { fg = "#ABB2BF", bg = "#21222C" },
+      },
     },
   },
   -- AstroUI 的 lazygit 主题集成会把 `<lazygit 配置目录>/config.yml` 写进
