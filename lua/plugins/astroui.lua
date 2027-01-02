@@ -13,8 +13,11 @@ return {
     -- colorscheme = "catppuccin",
     -- colorscheme = "dracula",
     -- colorscheme = "tokyonight",
-    -- 只针对 astrodark 做高对比度配色覆盖，其它主题保持各自默认值。
+    -- 通用兜底：补齐主题未定义或被切换清空的 WinBar/WhichKey/Aerial/Blink 高亮，
+    -- 已由主题显式定义的组保持不变。每个 ColorScheme 事件都会执行。
     highlights = {
+      init = function() return require("theme_fallbacks").highlights() end,
+      -- 只针对 astrodark 做高对比度配色覆盖，其它主题保持各自默认值。
       astrodark = {
         -- 搜索匹配项（*、/、n/N 等非当前匹配）：用主题强调蓝底深字，
         -- 与当前匹配 CurSearch/IncSearch 的粉紫底区分开。

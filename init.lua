@@ -61,5 +61,9 @@ if not pcall(require, "lazy") then
   vim.cmd.quit()
 end
 
+-- Snapshot Neovim's built-in highlight defaults before any colorscheme loads.
+-- Theme fallbacks compare against these to detect groups left at defaults.
+require("theme_fallbacks").snapshot_defaults()
+
 require "lazy_setup"
 require "polish"
