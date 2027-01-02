@@ -35,10 +35,10 @@ A template for getting started with [AstroNvim](https://github.com/AstroNvim/Ast
 | Normal | `<Leader>jM` | 将 jumplist 缩减到 mark checkpoint |
 | Normal | `<Leader>jr` | 将 jumplist 缩减到当前 checkpoint，丢弃 forward jumps |
 | Normal | `<Leader>jc` | 清空整个 jumplist |
-| Normal | `<Leader>jt` | 切换 jumplist quiet mode（默认开启） |
+| Normal | `<Leader>jt` | 切换 jumplist quiet mode（默认关闭） |
 | Normal | `<A-Left>` / `<A-Right>` | jumplist 后退 / 前进（等价 `<C-o>` / `<C-i>`） |
 
-Quiet mode 默认开启，以下高频噪声键不会写入 jumplist：`n`、`N`、`*`、`#`、`gg`、`G`、`H`、`M`、`L`。
+Quiet mode 默认关闭；开启后以下高频噪声键不会写入 jumplist：`n`、`N`、`*`、`#`、`gg`、`G`、`H`、`M`、`L`。
 
 ### Quickfix 与引用跳转
 

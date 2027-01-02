@@ -232,7 +232,7 @@ local function jump_chunk(dir)
   end
 end
 
-if vim.g.jump_quiet == nil then vim.g.jump_quiet = true end
+if vim.g.jump_quiet == nil then vim.g.jump_quiet = false end
 
 local function show_vim_error(err)
   local msg = tostring(err):match "(E%d+:[^\n]*)" or tostring(err)
@@ -674,7 +674,7 @@ return {
             function() toggle_jump_quiet() end,
             desc = "Toggle jumplist quiet mode",
           },
-          -- quiet mode (默认开启)：以下高频噪声键不写入 jumplist
+          -- quiet mode (默认关闭)：开启后以下高频噪声键不写入 jumplist
           ["n"] = { jump_quiet_motion "n", desc = "Next search match" },
           ["N"] = { jump_quiet_motion "N", desc = "Previous search match" },
           ["*"] = { jump_quiet_motion "*", desc = "Search word under cursor" },
