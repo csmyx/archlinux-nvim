@@ -27,16 +27,14 @@ return {
         LspReferenceText = { fg = "#1A1D23", bg = "#D09214" },
         LspReferenceWrite = { fg = "#1A1D23", bg = "#D09214" },
       },
-      -- Dracula 默认 StatusLine 使用 selection (#44475A)，相对正文背景 (#282A36)
-      -- 过亮；改用同主题 menu 色 (#21222C)，略深于正文，保留层次又不抢注意力。
-      -- 如需与正文完全一致，把 bg 改成 "#282A36"。
-      dracula = {
-        StatusLine = { fg = "#ABB2BF", bg = "#282A36" },
+      -- 自定义深浅层次与柔和配色由 lua/dracula_skin.lua 统一管理；
+      -- 注释其中的 `M.enabled = true` 即可恢复 Dracula 原始配色。
+      dracula = vim.tbl_deep_extend("force", {
         -- Dracula 上游把 @variable.member (#FFB86C 橙) 和 @property/@lsp.type.property
         -- (#BD93F9 紫) 定义成不同颜色，导致 Aerial/Snacks/Blink 的 Field 符号与源码字段
         -- 不一致；统一成员/字段语义到 @property，插件会沿链接自动取到紫色。
         ["@variable.member"] = { link = "@property" },
-      },
+      }, require("dracula_skin").highlight_overrides()),
     },
   },
   -- AstroUI 的 lazygit 主题集成会把 `<lazygit 配置目录>/config.yml` 写进
