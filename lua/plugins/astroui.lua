@@ -32,6 +32,10 @@ return {
       -- 如需与正文完全一致，把 bg 改成 "#282A36"。
       dracula = {
         StatusLine = { fg = "#ABB2BF", bg = "#21222C" },
+        -- Dracula 上游把 @variable.member (#FFB86C 橙) 和 @property/@lsp.type.property
+        -- (#BD93F9 紫) 定义成不同颜色，导致 Aerial/Snacks/Blink 的 Field 符号与源码字段
+        -- 不一致；统一成员/字段语义到 @property，插件会沿链接自动取到紫色。
+        ["@variable.member"] = { link = "@property" },
       },
     },
   },
