@@ -9,7 +9,8 @@ return {
   ---@type AstroUIOpts
   opts = {
     -- change colorscheme
-    colorscheme = "astrodark",
+    -- colorscheme = "astrodark",
+    colorscheme = "naysayer",
     -- colorscheme = "catppuccin",
     -- colorscheme = "dracula",
     -- colorscheme = "tokyonight",
@@ -35,6 +36,36 @@ return {
         -- 不一致；统一成员/字段语义到 @property，插件会沿链接自动取到紫色。
         ["@variable.member"] = { link = "@property" },
       }, require("dracula_skin").highlight_overrides()),
+      -- Naysayer 原生只定义了少量基础高亮，补齐浮层/Picker/WhichKey，
+      -- 并把刺眼的纯蓝选区换成与米色前景协调的暖褐色。
+      naysayer = {
+        NormalFloat = { fg = "#D0B892", bg = "#0B3335" },
+        FloatBorder = { fg = "#126367", bg = "#0B3335" },
+        FloatTitle = { fg = "#87FFDE", bg = "#0B3335", bold = true },
+        Title = { fg = "#87FFDE", bold = true },
+        Pmenu = { fg = "#D0B892", bg = "#0B3335" },
+        PmenuSel = { fg = "#FFFFFF", bg = "#4A3A28" },
+        PmenuSbar = { bg = "#0B3335" },
+        PmenuThumb = { bg = "#126367" },
+        Visual = { bg = "#4A3A28" },
+        MatchParen = { fg = "#FFFFFF", bg = "#4A3A28", bold = true },
+        LineNr = { fg = "#126367" },
+        CursorLineNr = { fg = "#FFFFFF", bold = true },
+        SignColumn = { fg = "#126367" },
+        FoldColumn = { fg = "#126367" },
+        WinBarNC = { fg = "#53D549", bg = "#0B3335" },
+        WhichKey = { fg = "#87FFDE" },
+        WhichKeyGroup = { fg = "#E6DB74", bold = true },
+        WhichKeyDesc = { fg = "#D0B892" },
+        WhichKeySeparator = { fg = "#126367" },
+        WhichKeyValue = { fg = "#A1EFE4" },
+        SnacksPickerTree = { fg = "#126367" },
+        SnacksPickerPrompt = { fg = "#FD971F", bg = "#0B3335" },
+        SnacksPickerInputSearch = { fg = "#FFFFFF", bg = "#0B3335" },
+        BlinkCmpLabel = { fg = "#D0B892" },
+        BlinkCmpLabelMatch = { fg = "#87FFDE", bold = true },
+        BlinkCmpKind = { fg = "#87FFDE" },
+      },
     },
   },
   -- AstroUI 的 lazygit 主题集成会把 `<lazygit 配置目录>/config.yml` 写进
