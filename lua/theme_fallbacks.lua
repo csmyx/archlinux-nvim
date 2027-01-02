@@ -3,6 +3,9 @@
 -- Neovim's built-in default, so themes with explicit definitions keep their look.
 local M = {}
 
+-- 注释下面这一行即可关闭“状态栏背景与主编辑区背景一致”的通用适配。
+M.match_statusline_bg = true
+
 local default_highlights = {}
 
 local hl_compare_keys = {
@@ -171,6 +174,12 @@ local function without_bg(hl)
   return spec
 end
 
+local function with_bg(hl, bg)
+  local spec = without_bg(hl)
+  if bg ~= nil then spec.bg = bg end
+  return spec
+end
+
 local function add_missing_link(specs, group, target)
   if specs[group] ~= nil then return end
   if has_visual(resolved(group)) then return end
@@ -209,6 +218,16 @@ end
 --- Called from AstroUI's `highlights.init` on every ColorScheme event.
 function M.highlights()
   local specs = {}
+
+  if M.match_statusline_bg then
+    local normal = resolved "Normal"
+    local statusline = resolved "StatusLine"
+    if has_visual(statusline) then
+      if statusline.bg ~= normal.bg then specs.StatusLine = with_bg(statusline, normal.bg) end
+    elseif normal.bg ~= nil then
+      specs.StatusLine = { fg = normal.fg, bg = normal.bg }
+    end
+  end
 
   for _, name in ipairs { "WinBar", "WinBarNC" } do
     local default = default_highlights[name]
