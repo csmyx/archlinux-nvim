@@ -59,6 +59,14 @@ return {
       end,
     }
 
+    -- 右下角 LSP 与 AI 状态信息，默认隐藏，可通过 <Leader>uI 切换
+    local LspAndAiInfo = {
+      condition = function() return vim.g.show_statusline_lsp_ai == true end,
+      status.component.lsp(),
+      { provider = " " }, -- 与 LSP 文字之间留一个小间隔
+      status.component.builder(Minuet),
+    }
+
     -- Current tab indicator; only shown when multiple tabpages exist.
     local TabInfo = {
       condition = function() return vim.fn.tabpagenr("$") > 1 end,
@@ -85,9 +93,7 @@ return {
       status.component.cmd_info(),
       status.component.fill(),
       -- 放在 LSP 右侧：LSP 进度信息出现/变长时不会把图标往左推
-      status.component.lsp(),
-      { provider = " " }, -- 与 LSP 文字之间留一个小间隔
-      status.component.builder(Minuet),
+      LspAndAiInfo,
       status.component.builder(TabInfo),
       status.component.virtual_env(),
       -- status.component.treesitter(),

@@ -808,6 +808,13 @@ return {
             function() vim.cmd.HighlightColors "Toggle" end,
             desc = "Toggle color highlight",
           },
+          ["<Leader>uI"] = {
+            function()
+              vim.g.show_statusline_lsp_ai = not (vim.g.show_statusline_lsp_ai == true)
+              vim.cmd.redrawstatus()
+            end,
+            desc = "Toggle statusline LSP/AI info",
+          },
 
           -- Save without triggering auto-format (one-shot, keeps the global/buffer auto-format toggles untouched)
           ["<Leader>W"] = {
