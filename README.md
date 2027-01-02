@@ -151,6 +151,15 @@ Quiet mode 默认关闭；开启后以下高频噪声键不会写入 jumplist：
 | Terminal | `<A-n>` | 从终端模式返回 Normal 模式 |
 | Command-line | `<A-b>` / `<A-f>` | 命令行光标左移 / 右移 |
 
+### 剪贴板（Neovide）
+
+| 模式 | 快捷键 | 说明 |
+| --- | --- | --- |
+| Normal / Visual | `<C-S-v>` | 粘贴系统剪贴板内容 |
+| Insert | `<C-S-v>` | 插入系统剪贴板内容（不触发自动缩进） |
+| Command-line | `<C-S-v>` | 在命令行插入系统剪贴板内容 |
+| Terminal | `<C-S-v>` | 向终端粘贴系统剪贴板内容 |
+
 ### AI（Minuet）
 
 | 模式 | 快捷键 | 说明 |

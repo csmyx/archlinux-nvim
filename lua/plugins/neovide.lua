@@ -6,6 +6,27 @@ return {
   "AstroNvim/astrocore",
   ---@type AstroCoreOpts
   opts = {
+    -- Neovide forwards Ctrl-V to Neovim (visual block mode) instead of doing a
+    -- system paste, so bind Ctrl-Shift-V to paste from the system clipboard.
+    mappings = {
+      n = {
+        ["<C-S-v>"] = { '"+p', desc = "Paste from system clipboard" },
+      },
+      v = {
+        ["<C-S-v>"] = { '"+p', desc = "Paste from system clipboard" },
+      },
+      i = {
+        ["<C-S-v>"] = { "<C-r><C-p>+", desc = "Paste from system clipboard" },
+      },
+      c = {
+        ["<C-S-v>"] = { "<C-r>+", desc = "Paste from system clipboard" },
+      },
+      t = {
+        -- Terminal-mode mappings live in a separate namespace; leave terminal
+        -- mode, paste the clipboard register, then re-enter terminal mode.
+        ["<C-S-v>"] = { '<C-\\><C-N>"+pi', desc = "Paste from system clipboard" },
+      },
+    },
     options = {
       o = {
         -- configure font
