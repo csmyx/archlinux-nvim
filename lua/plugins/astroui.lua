@@ -9,9 +9,9 @@ return {
   ---@type AstroUIOpts
   opts = {
     -- change colorscheme
-    -- colorscheme = "astrodark",
+    colorscheme = "astrodark",
     -- colorscheme = "catppuccin",
-    colorscheme = "dracula",
+    -- colorscheme = "dracula",
     -- colorscheme = "tokyonight",
     -- 通用兜底：补齐主题未定义或被切换清空的 WinBar/WhichKey/Aerial/Blink 高亮，
     -- 已由主题显式定义的组保持不变。每个 ColorScheme 事件都会执行。
