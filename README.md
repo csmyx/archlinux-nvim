@@ -189,6 +189,12 @@ Quiet mode 默认关闭；开启后以下高频噪声键不会写入 jumplist：
 
 > 已禁用 `<C-Q>` 防止误触强制退出；`gO`、`gy`、`gD`、`gI` 被禁用，相关操作统一使用 `gr*` 前缀（文档符号使用 `grs`）。
 
+## 🧰 自定义命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `:CopyCmd {command}` | 执行 Ex 命令并将其输出复制到系统剪贴板，例如 `:CopyCmd pwd`、`:CopyCmd version`、`:CopyCmd messages` |
+
 ## 🛠️ Installation
 
 #### Make a backup of your current nvim and shared folder

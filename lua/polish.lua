@@ -14,6 +14,13 @@ if vim.fn.has "win32" == 0 then
   }
 end
 
+-- Copy the output of an Ex command (e.g. `:CopyCmd pwd`) to the clipboard.
+vim.api.nvim_create_user_command("CopyCmd", function(opts)
+  local output = vim.trim(vim.fn.execute(opts.args))
+  vim.fn.setreg("+", output)
+  vim.notify("Copied: " .. output)
+end, { nargs = "+", complete = "command" })
+
 -- Quickfix/location list: jump to the entry under the cursor with <CR>
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "qf",
