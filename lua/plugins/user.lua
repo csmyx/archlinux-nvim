@@ -119,6 +119,31 @@ return {
         mode = { "n", "v" },
         desc = "Copy absolute path:line",
       },
+      {
+        "<leader>ke",
+        function()
+          local reg = vim.v.register
+          if reg == '"' then reg = "+" end
+          local location = vim.trim(vim.fn.getreg(reg))
+          if location == "" then
+            vim.notify("Register " .. reg .. " is empty", vim.log.levels.WARN)
+            return
+          end
+          local path, line = location:match "^(.-):(%d+)$"
+          path = path or location
+          if vim.fn.filereadable(path) == 0 then
+            vim.notify("File is not readable: " .. path, vim.log.levels.WARN)
+            return
+          end
+          vim.cmd.edit(vim.fn.fnameescape(path))
+          if line then
+            local lnum = math.max(1, math.min(tonumber(line), vim.api.nvim_buf_line_count(0)))
+            vim.api.nvim_win_set_cursor(0, { lnum, 0 })
+          end
+        end,
+        mode = { "n", "v" },
+        desc = "Edit path:line from register",
+      },
     },
   },
 }
