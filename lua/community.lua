@@ -15,6 +15,11 @@ return {
   { import = "astrocommunity.pack.python" },
 
   ---- tools ----
+  { import = "astrocommunity.editing-support.nvim-origami" },
+  {
+    "chrisgrieser/nvim-origami",
+    opts = { foldKeymaps = { setup = false } },
+  },
   { import = "astrocommunity.file-explorer.yazi-nvim" },
   { import = "astrocommunity.motion.flash-nvim" },
   { import = "astrocommunity.motion.mini-surround" },
