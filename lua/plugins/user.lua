@@ -100,7 +100,14 @@ return {
             vim.notify("Current buffer has no file name", vim.log.levels.WARN)
             return
           end
-          local location = path .. ":" .. vim.fn.line "."
+          local mode = vim.fn.mode()
+          local line
+          if mode == "v" or mode == "V" or mode == "\22" then
+            line = math.max(vim.fn.getpos("v")[2], vim.fn.getpos(".")[2])
+          else
+            line = vim.fn.line "."
+          end
+          local location = path .. ":" .. line
           local reg = vim.v.register
           if reg == '"' then
             reg = "+"
@@ -109,7 +116,7 @@ return {
           vim.fn.setreg(reg, location)
           vim.notify("Copied: " .. location, vim.log.levels.INFO)
         end,
-        mode = "n",
+        mode = { "n", "v" },
         desc = "Copy absolute path:line",
       },
     },
