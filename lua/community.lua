@@ -18,7 +18,10 @@ return {
   { import = "astrocommunity.editing-support.nvim-origami" },
   {
     "chrisgrieser/nvim-origami",
-    opts = { foldKeymaps = { setup = false } },
+    opts = {
+      foldKeymaps = { setup = false },
+      foldtext = { diagnosticsCount = false },
+    },
   },
   { import = "astrocommunity.file-explorer.yazi-nvim" },
   { import = "astrocommunity.motion.flash-nvim" },
