@@ -1,0 +1,3 @@
+return {
+  "RostislavArts/naysayer.nvim",
+}
