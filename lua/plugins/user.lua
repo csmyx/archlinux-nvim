@@ -92,6 +92,26 @@ return {
     },
     keys = {
       { "<leader>ky", "<cmd>CopyLineContext<cr>", mode = { "n", "v" }, desc = "Copy selection/line context" },
+      {
+        "<leader>kY",
+        function()
+          local path = vim.fn.expand "%:p"
+          if path == "" then
+            vim.notify("Current buffer has no file name", vim.log.levels.WARN)
+            return
+          end
+          local location = path .. ":" .. vim.fn.line "."
+          local reg = vim.v.register
+          if reg == '"' then
+            reg = "+"
+            vim.fn.setreg('"', location)
+          end
+          vim.fn.setreg(reg, location)
+          vim.notify("Copied: " .. location, vim.log.levels.INFO)
+        end,
+        mode = "n",
+        desc = "Copy absolute path:line",
+      },
     },
   },
 }
