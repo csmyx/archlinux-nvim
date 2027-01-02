@@ -206,6 +206,42 @@ Quiet mode 默认关闭；开启后以下高频噪声键不会写入 jumplist：
 | --- | --- |
 | `:CopyCmd {command}` | 执行 Ex 命令并将其输出复制到系统剪贴板，例如 `:CopyCmd pwd`、`:CopyCmd version`、`:CopyCmd messages` |
 
+## 🎨 主题与界面适配
+
+### 状态栏背景与主编辑区一致
+
+`lua/theme_fallbacks.lua` 中的 `statusline_bg_themes` 控制哪些主题会把 `StatusLine` 背景同步为当前 `Normal` 背景：
+
+```lua
+local statusline_bg_themes = {
+  astrodark = true,
+  dracula = true,
+}
+```
+
+- 当前仅有 `astrodark` 和 `dracula` 启用该适配；其它主题保留主题自带的 `StatusLine` 背景。
+- 需要给新主题启用时，添加一行 `主题名 = true` 即可；主题名以 `:echo vim.g.colors_name` 为准。
+- 移除对应行即可关闭该主题的状态栏背景适配。
+
+同一个通用兜底层还会补齐主题遗漏或被 `hi clear` 清空的 `WinBar`/`WinBarNC`、`WhichKey*`、`Aerial*`、`BlinkCmp*` 高亮组；主题自己显式定义的高亮组不会被覆盖。
+
+### Dracula 柔和深色方案
+
+Dracula 的深色背景层次、柔和前景/语法色以及状态栏配色由 `lua/dracula_skin.lua` 统一控制：
+
+```lua
+M.enabled = true
+```
+
+- `M.enabled = true`：启用自定义柔和深色方案（更深背景、失焦窗口更暗、语法色去饱和）。
+- `M.enabled = false` 或注释该行：恢复 Dracula 原始配色。
+- 该开关只控制配色皮肤；`@variable.member -> @property` 的字段颜色修复、Zig 常量图标适配等语义修复仍然保留。
+
+### LSP 符号列表
+
+- Snacks picker 的 LSP symbols 名称统一使用窗口前景色，不再按 Treesitter 语法染成多种颜色；种类图标仍保留各自颜色。
+- Aerial 与 Snacks picker 中 Zig 的 `Constant` 符号图标使用 `@type` 颜色，以匹配 zls 在编辑器中给 `const ServerError = error{...}` 的浅蓝色类型高亮；其它语言的 `Constant` 图标保持 `@constant`。
+
 ## 🛠️ Installation
 
 #### Make a backup of your current nvim and shared folder

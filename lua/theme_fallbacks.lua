@@ -3,8 +3,11 @@
 -- Neovim's built-in default, so themes with explicit definitions keep their look.
 local M = {}
 
--- 注释下面这一行即可关闭“状态栏背景与主编辑区背景一致”的通用适配。
-M.match_statusline_bg = true
+-- 仅在列出的主题下把状态栏背景同步为主编辑区背景；移除主题名即可关闭对应主题的适配。
+local statusline_bg_themes = {
+  astrodark = true,
+  dracula = true,
+}
 
 local default_highlights = {}
 
@@ -138,7 +141,9 @@ local aerial_links = {
 for _, kind in ipairs(aerial_symbol_kinds) do
   aerial_links["Aerial" .. kind] = "AerialNormal"
 end
-for i = 1, 9 do aerial_links["AerialGuide" .. i] = "AerialGuide" end
+for i = 1, 9 do
+  aerial_links["AerialGuide" .. i] = "AerialGuide"
+end
 
 local blink_groups = {
   { "BlinkCmpLabel", { "CmpItemAbbr", "Pmenu" } },
@@ -218,8 +223,9 @@ end
 --- Called from AstroUI's `highlights.init` on every ColorScheme event.
 function M.highlights()
   local specs = {}
+  local match_statusline_bg = statusline_bg_themes[vim.g.colors_name or ""] == true
 
-  if M.match_statusline_bg then
+  if match_statusline_bg then
     local normal = resolved "Normal"
     local statusline = resolved "StatusLine"
     if has_visual(statusline) then
