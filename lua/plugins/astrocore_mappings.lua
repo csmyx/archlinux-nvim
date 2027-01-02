@@ -811,9 +811,10 @@ return {
           ["<Leader>uI"] = {
             function()
               vim.g.show_statusline_lsp_ai = not (vim.g.show_statusline_lsp_ai == true)
+              vim.api.nvim_exec_autocmds("User", { pattern = "StatuslineToggle" })
               vim.cmd.redrawstatus()
             end,
-            desc = "Toggle statusline LSP/AI info",
+            desc = "Toggle extra statusline info",
           },
 
           -- Save without triggering auto-format (one-shot, keeps the global/buffer auto-format toggles untouched)

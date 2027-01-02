@@ -149,7 +149,7 @@ Quiet mode 默认关闭；开启后以下高频噪声键不会写入 jumplist：
 | Normal | `<C-\>` | 切换右侧垂直终端（宽 80 列） |
 | Normal | `<Leader>uz` | 切换 Zen 模式 |
 | Normal | `<Leader>uZ` | 切换颜色高亮（color highlight） |
-| Normal | `<Leader>uI` | 切换右下角 LSP 与 AI 状态信息显示（默认关闭） |
+| Normal | `<Leader>uI` | 切换状态栏多余信息显示（LSP/AI 与进度条，默认关闭） |
 | Terminal | `<A-n>` | 从终端模式返回 Normal 模式 |
 | Command-line | `<A-b>` / `<A-f>` | 命令行光标左移 / 右移 |
 

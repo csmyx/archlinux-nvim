@@ -97,7 +97,11 @@ return {
       status.component.builder(TabInfo),
       status.component.virtual_env(),
       -- status.component.treesitter(),
-      status.component.nav(),
+      -- 与 LSP/AI 信息共用开关：关闭时隐藏进度条，仅保留行列与百分比
+      status.component.nav {
+        update = { "CursorMoved", "CursorMovedI", "BufEnter", "User" },
+        scrollbar = { condition = function() return vim.g.show_statusline_lsp_ai == true end },
+      },
       status.component.mode { surround = { separator = "right" } },
     }
 
