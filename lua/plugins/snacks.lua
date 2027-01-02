@@ -91,7 +91,8 @@ return {
       notifier = { enabled = true },
       quickfile = { enabled = true },
       scope = { enabled = true },
-      scroll = { enabled = true },
+      -- 关闭平滑滚动动画，跳转直接到位
+      scroll = { enabled = false },
       statuscolumn = { enabled = true },
       -- 关闭光标移动时自动触发 LSP documentHighlight 的默认行为
       words = { enabled = false },

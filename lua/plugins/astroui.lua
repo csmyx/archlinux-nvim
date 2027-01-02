@@ -9,9 +9,9 @@ return {
   ---@type AstroUIOpts
   opts = {
     -- change colorscheme
-    colorscheme = "astrodark",
+    -- colorscheme = "astrodark",
     -- colorscheme = "catppuccin",
-    -- colorscheme = "dracula",
+    colorscheme = "dracula",
     -- colorscheme = "tokyonight",
     -- 通用兜底：补齐主题未定义或被切换清空的 WinBar/WhichKey/Aerial/Blink 高亮，
     -- 已由主题显式定义的组保持不变。每个 ColorScheme 事件都会执行。
@@ -31,7 +31,7 @@ return {
       -- 过亮；改用同主题 menu 色 (#21222C)，略深于正文，保留层次又不抢注意力。
       -- 如需与正文完全一致，把 bg 改成 "#282A36"。
       dracula = {
-        StatusLine = { fg = "#ABB2BF", bg = "#21222C" },
+        StatusLine = { fg = "#ABB2BF", bg = "#282A36" },
         -- Dracula 上游把 @variable.member (#FFB86C 橙) 和 @property/@lsp.type.property
         -- (#BD93F9 紫) 定义成不同颜色，导致 Aerial/Snacks/Blink 的 Field 符号与源码字段
         -- 不一致；统一成员/字段语义到 @property，插件会沿链接自动取到紫色。
