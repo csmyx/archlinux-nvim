@@ -1,3 +1,24 @@
+local function is_zig_item(item)
+  if item.ft == "zig" then return true end
+  if item.file and item.file ~= "" and vim.filetype.match { filename = item.file } == "zig" then return true end
+  return item.buf ~= nil and vim.api.nvim_buf_is_valid(item.buf) and vim.bo[item.buf].filetype == "zig"
+end
+
+-- LSP symbol 列表保留种类图标着色，但名称不跑 Treesitter 着色，统一使用窗口前景色。
+local function plain_lsp_symbol(item, picker)
+  local line = require("snacks.picker.format").lsp_symbol(item, picker)
+  local zig = is_zig_item(item)
+  for i = #line, 1, -1 do
+    local part = line[i]
+    if type(part) == "table" and part.hl_group and part.col ~= nil then
+      table.remove(line, i)
+    elseif zig and type(part) == "table" and part[1] and part[2] == "SnacksPickerIconConstant" then
+      part[2] = "@type"
+    end
+  end
+  return line
+end
+
 return {
   -- {
   --   "folke/snacks.nvim",
@@ -42,6 +63,14 @@ return {
       input = { enabled = true },
       picker = {
         enabled = true,
+        sources = {
+          lsp_symbols = { format = plain_lsp_symbol },
+          lsp_workspace_symbols = { format = plain_lsp_symbol },
+          lsp_incoming_calls = { format = plain_lsp_symbol },
+          lsp_outgoing_calls = { format = plain_lsp_symbol },
+          tags = { format = plain_lsp_symbol },
+          treesitter = { format = plain_lsp_symbol },
+        },
         icons = {
           diagnostics = {
             Error = "",
