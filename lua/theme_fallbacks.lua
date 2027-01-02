@@ -7,6 +7,7 @@ local M = {}
 local statusline_bg_themes = {
   astrodark = true,
   dracula = true,
+  naysayer = true,
 }
 
 local default_highlights = {}
