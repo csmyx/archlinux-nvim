@@ -53,6 +53,7 @@ return {
         CursorLineNr = { fg = "#FFFFFF", bold = true },
         SignColumn = { fg = "#126367" },
         FoldColumn = { fg = "#126367" },
+        Folded = { fg = "#D0B892", bg = "#0B3335" },
         WinBarNC = { fg = "#53D549", bg = "#0B3335" },
         TypeDef = { fg = "#E6DB74" },
         GitSignsAdd = { fg = "#A6E22E" },
