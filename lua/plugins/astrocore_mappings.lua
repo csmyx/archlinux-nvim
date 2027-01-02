@@ -799,6 +799,16 @@ return {
           },
           ["<Leader>o"] = false,
 
+          -- 与 AstroNvim 默认互换：uz 切 zen mode，uZ 切颜色高亮
+          ["<Leader>uz"] = {
+            function() require("snacks").toggle.zen():toggle() end,
+            desc = "Toggle zen mode",
+          },
+          ["<Leader>uZ"] = {
+            function() vim.cmd.HighlightColors "Toggle" end,
+            desc = "Toggle color highlight",
+          },
+
           -- Save without triggering auto-format (one-shot, keeps the global/buffer auto-format toggles untouched)
           ["<Leader>W"] = {
             function()

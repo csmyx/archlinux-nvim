@@ -145,6 +145,8 @@ Quiet mode 默认开启，以下高频噪声键不会写入 jumplist：`n`、`N`
 | Normal | `<Leader>tb` | 在标签页中打开 btop（需已安装） |
 | Normal | `<Leader>to` | 在标签页中打开 opencode（需已安装） |
 | Normal | `<C-\>` | 切换右侧垂直终端（宽 80 列） |
+| Normal | `<Leader>uz` | 切换 Zen 模式 |
+| Normal | `<Leader>uZ` | 切换颜色高亮（color highlight） |
 | Terminal | `<A-n>` | 从终端模式返回 Normal 模式 |
 | Command-line | `<A-b>` / `<A-f>` | 命令行光标左移 / 右移 |
 
